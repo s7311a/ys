@@ -253,6 +253,14 @@ function offCell(name,count){
  const used=limit===null?count:count>limit?'<strong class="offOver" aria-label="휴무 '+count+'일, 한도 초과">'+count+'</strong>':count===limit?'<strong class="offExact" aria-label="휴무 '+count+'일, 한도 충족">'+count+'</strong>':count;
  return '<td class="offCount">'+used+(limit===null?'':'<span class="offMax"> / '+limit+'</span>')+'</td>'
 }
+// Display work days against the monthly target, without changing stored/exported totals.
+function workCount(p,count){
+ const off=offLimit(p),limit=off===null?null:last()-off;
+ const style=count===null||limit===null?'':count>limit?'offOver':count===limit?'offExact':'';
+ const used=count===null?'—':style?'<strong class="'+style+'">'+count+'</strong>':String(count);
+ return used+(limit===null?'':'<span class="offMax"> / '+limit+'</span>')
+}
+function workCell(name,count){return '<td class="offCount">'+workCount(db.staff.find(p=>p.name===name),count)+'</td>'}
 function stats(){return db.staff.map(p=>{let a=[0,0,0];for(let n=1;n<=last();n++){let v=db.days[day(n)]?.[p.id];if(v!=null)a[v]++}return [p.name,...a,a[0]+a[1],p.removed]}).filter(r=>!r[5]||r[4]+r[3])}
 // December seed and independent, month-scoped summary overrides.
 const initialMonth='2026-12',initialNames=['예슬','영현','희주'],initialCounts=[[1,16,13],[18,6,8],[12,9,10]];
@@ -289,10 +297,10 @@ function displayStats(useDraft=false){
 function renderCounts(){
  const enabled=customEnabled();$('customCounts').checked=enabled;$('saveCounts').hidden=!enabled;
  $('counts').innerHTML=displayStats(true).map(([name,a,b,c,total])=>{
-  if(!enabled)return '<tr><th>'+esc(name)+'</th><td>'+a+'</td><td>'+b+'</td>'+offCell(name,c)+'<td>'+total+'</td></tr>';
+  if(!enabled)return '<tr><th>'+esc(name)+'</th><td>'+a+'</td><td>'+b+'</td>'+offCell(name,c)+workCell(name,total)+'</tr>';
   const p=db.staff.find(p=>p.name===name),limit=offLimit(p);
   const edit=(v,i)=>'<input class="customCount'+(i===2&&limit!==null?(Number(v)>limit?' offOver':Number(v)===limit?' offExact':''):'')+'" type="number" inputmode="numeric" min="0" max="'+last()+'" step="1" required data-id="'+p.id+'" data-type="'+i+'" aria-label="'+esc(name)+' '+types[i]+' 일수" value="'+esc(String(v))+'">';
-  return '<tr><th>'+esc(name)+'</th><td>'+edit(a,0)+'</td><td>'+edit(b,1)+'</td><td class="offCount">'+edit(c,2)+(limit===null?'':'<span class="offMax"> / '+limit+'</span>')+'</td><td>'+total+'</td></tr>'
+  return '<tr><th>'+esc(name)+'</th><td>'+edit(a,0)+'</td><td>'+edit(b,1)+'</td><td class="offCount">'+edit(c,2)+(limit===null?'':'<span class="offMax"> / '+limit+'</span>')+'</td>'+workCell(name,total)+'</tr>'
  }).join('')||'<tr><td colspan="5">직원 관리에서 직원을 추가하세요.</td></tr>';
 }
 $('customCounts').onchange=e=>{
@@ -306,7 +314,7 @@ $('counts').addEventListener('input',e=>{
  const input=e.target.closest('.customCount');if(!input)return;
  const row=input.closest('tr'),inputs=[...row.querySelectorAll('.customCount')],v=inputs.map(i=>i.value);
  if(!customDrafts.has(month))customDrafts.set(month,{});customDrafts.get(month)[input.dataset.id]=v;
- row.lastElementChild.textContent=inputs.slice(0,2).every(i=>i.checkValidity())?Number(v[0])+Number(v[1]):'—';
+ row.lastElementChild.innerHTML=workCount(db.staff.find(p=>String(p.id)===input.dataset.id),inputs.slice(0,2).every(i=>i.checkValidity())?Number(v[0])+Number(v[1]):null);
 });
 $('saveCounts').onclick=()=>{
  if(!customEnabled())return;const inputs=[...$('counts').querySelectorAll('.customCount')];
@@ -409,7 +417,7 @@ $('cancel').onclick=()=>modal.close();$('apply').onclick=()=>{db.days[k]=draft;f
 $('manage').onclick=function manage(){
 openBox('직원 관리','<p><strong>'+title()+' 휴무 한도</strong></p><p class="muted">이 달에만 자동 저장됩니다. 한도를 넘겨도 휴무를 배정할 수 있습니다.</p>'+active().map(p=>{
  const limit=offLimit(p);
- const options=[null,...Array.from({length:last()+1},(_,i)=>i)].map(n=>'<option value="'+(n??'none')+'"'+(n===limit?' selected':'')+'>'+(n===null?'무제한':n+'일')+'</option>').join('');
+ const options=[null,...Array.from({length:last()+1},(_,i)=>i)].map(n=>'<option value="'+(n??'none')+'"'+(n===limit?' selected':'')+'>'+(n===null?'제한 없음':n+'일')+'</option>').join('');
  return '<div class="row"><strong>'+esc(p.name)+'</strong><select class="offSelect" data-limit="'+p.id+'" aria-label="'+esc(p.name)+' 휴무 한도">'+options+'</select><button class="danger" data-remove="'+p.id+'">삭제</button></div>'
 }).join('')+'<p class="muted">직원을 삭제해도 기존 근무 기록은 유지됩니다. 같은 이름을 추가하면 복원됩니다.</p><form class="flex" id="add"><input id="name" required maxlength="12" placeholder="직원 이름" aria-label="직원 이름"><button class="primary">추가</button></form><p class="error" id="msg"></p><div class="actions flex"><button id="done">완료</button></div>');
 modal.querySelectorAll('[data-limit]').forEach(select=>select.onchange=()=>{
@@ -542,7 +550,7 @@ function randomMode(){
  const n=plan.changes.length,snapshot=localStorage.getItem(storage);
  if(!n){assignmentBox(true,'<p>모든 일정이 고정되어 있어 다시 배정할 일정이 없습니다.</p>');return}
  assignmentBox(true,'<p>고정 일정은 유지하고 나머지 <strong>'+n+'건</strong>을 다시 배정합니다. 기존 배정 '+plan.changes.filter(([k,id])=>db.days[k]?.[id]!=null).length+'건도 포함됩니다.</p>'+
- '<p class="muted">매일 오픈·마감에 최소 한 명씩 배정하고 직원별 휴무 한도를 채웁니다. 무제한 직원은 월 10일을 목표로 하며, 3인 근무 시 남는 휴무를 맡습니다.</p>'+
+ '<p class="muted">매일 오픈·마감에 최소 한 명씩 배정하고 직원별 휴무 한도를 채웁니다. 휴무 제한이 없는 직원은 월 10일을 목표로 하며, 3인 근무 시 남는 휴무를 맡습니다.</p>'+
  '<table id="forecast"><caption>배정 후 예상 집계</caption><thead><tr><th>직원</th><th>오픈</th><th>마감</th><th>휴무</th></tr></thead><tbody>'+
  plan.rows.map(({p,counts:[a,b,c]})=>'<tr><th>'+esc(p.name)+'</th><td>'+a+'</td><td>'+b+'</td>'+offCell(p.name,c)+'</tr>').join('')+'</tbody></table>'+
  '<div class="actions flex"><button id="reroll">다시 뽑기</button><button class="primary" id="randomApply">배정 적용</button></div>');
@@ -945,4 +953,3 @@ $('png').onclick=async()=>{
  }finally{button.disabled=false}
 };
 </script></body></html>
-

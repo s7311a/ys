@@ -69,7 +69,7 @@ button.num{padding:0;min-height:0;background:transparent;border:0;color:inherit;
 #preview summary{cursor:pointer}
 #bulkApply:disabled{opacity:.5;cursor:default}
 @media(max-width:650px){#bulk{font-size:13px;margin:auto}.tools{column-gap:4px}#clearMonth{margin:0}#bulkTypes button{padding:8px 4px}.tools button.plain{gap:2px}}
-@media(max-width:365px){.tools .plain svg{display:none}}
+
 /* Baris Lab */
 :root{--ink:#352014;--rule:#ded4c8;--paper:#fffcf8}
 body{background:linear-gradient(#fbf4ea,#fcf9f5 600px);color:var(--ink)}
@@ -130,7 +130,7 @@ header strong{border:0;font-size:14px;line-height:1.25;letter-spacing:.035em;pad
 .event{font-size:11px;padding:1px;gap:1px;min-height:18px}.num{font-size:12px}
 #hint{font-size:12px;padding:10px 2px 0}
 }
-@media(max-width:380px){.tools .plain svg{display:none}.event svg{width:8px;height:8px}.nav h1{font-size:21px}}
+@media(max-width:380px){.event svg{width:8px;height:8px}.nav h1{font-size:21px}}
 .tools:has(.person.on)+#grid{margin-top:0}
 .panel:not(.summary):has(.person.on){display:flex;flex-direction:column}
 .panel:has(.person.on) .tools{order:-2}
@@ -163,6 +163,13 @@ header strong{border:0;font-size:14px;line-height:1.25;letter-spacing:.035em;pad
 #grid .day.other{cursor:default;box-shadow:none;background:#faf7f2}
 #grid .other .event{opacity:.68}
 #grid .other>*{pointer-events:none}
+</style><style>
+@media(max-width:650px){
+ .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .tools .people,.tools .legend{grid-column:1/-1;width:100%}
+ .tools #manage,.tools #bulk,.tools #clearMonth{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:34px;margin:0;padding:5px 1px;white-space:nowrap;font-size:13px}
+ .tools .plain svg{display:block;width:16px;height:16px;flex:0 0 16px}
+}
 </style></head><body>
 <header><div><span class="logo">Baris Lab</span><strong>근무 일정표</strong></div></header>
 <main>

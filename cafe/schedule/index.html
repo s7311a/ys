@@ -318,45 +318,62 @@ function shuffled(values){
  return a
 }
 function randomPlan(people){
- const days=Array.from({length:last()},(_,i)=>day(i+1));
- const base=people.map(p=>{
-  const counts=[0,0,0];
-  for(const k of days){const t=db.days[k]?.[p.id];if(t!=null)counts[t]++}
-  return {p,counts,goal:offLimit(p)??Math.ceil(days.length/3)}
- });
- const slots=days.map(k=>{
-  const fixed=Object.values(db.days[k]||{});
-  return {k,free:base.map((r,i)=>i).filter(i=>db.days[k]?.[people[i].id]==null),open:fixed.filter(t=>t===0).length,close:fixed.filter(t=>t===1).length}
- });
- let best;
- // Try different day orders. Keep fixed shifts in each person's monthly totals.
- for(let trial=0;trial<Math.max(4,Math.floor(120/Math.max(1,people.length/3)));trial++){
-  const rows=base.map(r=>({...r,counts:r.counts.slice()})),changes=[],missing=[];
-  let imbalance=0;
-  for(const {k,free,open,close} of shuffled(slots).sort((a,b)=>a.free.length-b.free.length)){
-   let a=open,b=close;
-   const pool=shuffled(free).map(i=>rows[i]);
-   const reserve=Number(!a)+Number(!b);
-   pool.sort((x,y)=>x.counts[2]-y.counts[2]);
-   const assign=(r,t)=>{changes.push([k,r.p.id,t]);r.counts[t]++};
-   for(let i=0;i<pool.length && pool.length>reserve;){
-    const r=pool[i];
-    if(r.counts[2]<r.goal){assign(r,2);pool.splice(i,1)}else i++
-   }
-   const diff=r=>r.counts[0]-r.counts[1];
-   pool.sort((x,y)=>diff(x)-diff(y));
-   while(pool.length){
-    const left=pool[0],right=pool[pool.length-1];
-    const chooseOpen=a===b ? (diff(left)+diff(right)||Math.random()-.5)<0 : a<b;
-    if(chooseOpen){assign(pool.shift(),0);a++}else{assign(pool.pop(),1);b++}
-   }
-   if(!a||!b)missing.push(Number(k.slice(-2)));
-   imbalance+=(a-b)**2
-  }
-  const score=rows.reduce((sum,{counts:[a,b,c],goal})=>sum+10000*Math.max(0,goal-c)+10*(a-b)**2+a*a+b*b,imbalance);
-  if(!best||score<best.score)best={score,rows,changes,missing}
+ if(people.length!==3)return {error:'매일 오픈·마감·휴무를 한 명씩 배정하려면 등록 직원이 3명이어야 합니다. 현재 '+people.length+'명입니다.'};
+ const rows=people.map(p=>({p,counts:[0,0,0],limit:offLimit(p)??last(),assigned:[]}));
+ const dates=[],conflicts=[];
+ for(let n=1;n<=last();n++){
+  const k=day(n),record=db.days[k]||{},fixed=Object.values(record).filter(t=>t!=null);
+  const free=rows.filter(r=>record[r.p.id]==null);
+  if(fixed.length+free.length!==3){conflicts.push(n+'일 삭제된 직원 일정');continue}
+  const duplicate=types.filter((_,t)=>fixed.filter(v=>v===t).length>1);
+  if(duplicate.length){conflicts.push(n+'일 '+duplicate.join('·')+' 중복');continue}
+  for(const r of rows){const t=record[r.p.id];if(t!=null)r.counts[t]++}
+  dates.push({k,n,free,fixed})
  }
- return best
+ if(conflicts.length)return {error:'기존 일정이 겹칩니다. 해당 날짜를 먼저 수정해 주세요. '+conflicts.join(', ')};
+ const need=dates.filter(d=>!d.fixed.includes(2));
+ const left=rows.reduce((sum,r)=>sum+Math.max(0,r.limit-r.counts[2]),0);
+ if(left<need.length)return {error:'휴무 한도가 총 '+(need.length-left)+'일 부족합니다. 직원 관리에서 이번 달 휴무 한도를 조정해 주세요.'};
+ // Reassign only tentative days off along an augmenting path.
+ function match(d,seen){
+  const load=r=>r.counts[2]+r.assigned.length;
+  const choices=shuffled(d.free).filter(r=>!seen.has(r)).sort((a,b)=>load(a)-load(b));
+  for(const r of choices)if(load(r)<r.limit){r.assigned.push(d);d.off=r;return true}
+  for(const r of choices){
+   if(seen.has(r))continue;
+   seen.add(r);
+   for(const old of shuffled(r.assigned))if(match(old,seen)){
+    r.assigned[r.assigned.indexOf(old)]=d;d.off=r;return true
+   }
+  }
+  return false
+ }
+ for(const d of shuffled(need).sort((a,b)=>a.free.length-b.free.length)){
+  if(!match(d,new Set()))return {error:d.n+'일에 휴무를 배정할 수 없습니다. '+d.free.map(r=>r.p.name).join('·')+'의 휴무 한도나 기존 일정을 확인해 주세요.'}
+ }
+ const changes=[],pairs=[];
+ function add(d,r,t){changes.push([d.k,r.p.id,t]);r.counts[t]++}
+ for(const d of dates){
+  if(d.off)add(d,d.off,2);
+  const work=d.free.filter(r=>r!==d.off);
+  if(work.length===1)add(d,work[0],d.fixed.includes(0)?1:0);
+  if(work.length===2)pairs.push({d,work})
+ }
+ // Compare orientations of the remaining open/close pairs using full-month totals.
+ let best=Infinity,result=[];
+ for(let i=0;i<100;i++){
+  const diff=new Map(rows.map(r=>[r,r.counts[0]-r.counts[1]])),trial=[];
+  for(const {d,work} of shuffled(pairs)){
+   let [a,b]=shuffled(work);
+   if(diff.get(a)>diff.get(b))[a,b]=[b,a];
+   diff.set(a,diff.get(a)+1);diff.set(b,diff.get(b)-1);trial.push([d,a,b])
+  }
+  const score=[...diff.values()].reduce((v,x)=>v+x*x,0);
+  if(score<best){best=score;result=trial}
+  if(score<=2)break
+ }
+ for(const [d,a,b] of result){add(d,a,0);add(d,b,1)}
+ return {rows,changes}
 }
 function assignmentBox(random,body){
  openBox(title()+' 근무 배정','<div class="assignTabs"><button id="massMode" aria-pressed="'+!random+'">일괄 배정</button><button id="randomMode" aria-pressed="'+random+'">랜덤 배정</button></div>'+body);
@@ -366,16 +383,18 @@ function assignmentBox(random,body){
 function randomMode(){
  const people=active();
  if(!people.length){assignmentBox(true,'<p>직원 관리에서 직원을 먼저 추가하세요.</p>');return}
- const plan=randomPlan(people),n=plan.changes.length;
+ const plan=randomPlan(people);
+ if(plan.error){assignmentBox(true,'<p class="error">'+esc(plan.error)+'</p><button id="returnCalendar">닫기</button>');$('returnCalendar').onclick=()=>modal.close();return}
+ const n=plan.changes.length,snapshot=localStorage.getItem(storage);
  if(!n){assignmentBox(true,'<p>이미 모든 직원의 일정이 채워져 있습니다.</p>');return}
  assignmentBox(true,'<p>기존 일정은 유지하고 빈 칸 <strong>'+n+'개</strong>를 채웁니다.</p>'+
- '<p class="muted">매일 오픈·마감을 우선 배정합니다. 무제한 직원의 휴무 목표는 이번 달 '+Math.ceil(last()/3)+'일입니다.</p>'+
+ '<p class="muted">매일 오픈·마감·휴무를 각각 한 명씩 배정합니다.</p>'+
  '<table id="forecast"><caption>배정 후 예상 집계</caption><thead><tr><th>직원</th><th>오픈</th><th>마감</th><th>휴무</th></tr></thead><tbody>'+
  plan.rows.map(({p,counts:[a,b,c]})=>'<tr><th>'+esc(p.name)+'</th><td>'+a+'</td><td>'+b+'</td>'+offCell(p.name,c)+'</tr>').join('')+'</tbody></table>'+
- (plan.missing.length?'<p class="error">오픈 또는 마감 인원이 부족한 날이 '+plan.missing.length+'일 있습니다.</p>':'')+
  '<div class="actions flex"><button id="reroll">다시 뽑기</button><button class="primary" id="randomApply">배정 적용</button></div>');
  $('reroll').onclick=randomMode;
  $('randomApply').onclick=()=>{
+  if(localStorage.getItem(storage)!==snapshot){alert('일정이 변경되었습니다. 새로고침 후 다시 시도해 주세요.');return}
   for(const [k,id,t] of plan.changes)(db.days[k]??={})[id]??=t;
   chosen=null;modal.close();save()
  }

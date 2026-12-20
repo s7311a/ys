@@ -59,13 +59,23 @@ button.num{padding:0;min-height:0;background:transparent;border:0;color:inherit;
 #clearSubmit{color:white;background:#a43b30;border-color:transparent}
 #clearSubmit:disabled{opacity:.45;cursor:default}
 @media(max-width:650px){#clearMonth{font-size:13px;margin-left:auto}.tools:has(#clearMonth){justify-content:flex-start}.people{width:100%}#manage{margin-left:0}}
+#bulk{color:#12604c;font-size:14px}
+#bulkStaff{display:block;width:100%;border:1px solid #bccdc6;border-radius:9px;background:white;color:inherit;font:inherit;padding:10px;margin:6px 0 16px}
+#bulkTypes{margin:6px 0 14px;display:flex;gap:6px}
+#bulkTypes button{flex:1;border-color:transparent}
+#preview{background:#f3f7f4;border-radius:10px;padding:12px;line-height:1.8;font-size:14px;overflow-wrap:anywhere}
+#preview details{color:#90512e;margin-top:5px}
+#preview summary{cursor:pointer}
+#bulkApply:disabled{opacity:.5;cursor:default}
+@media(max-width:650px){#bulk{font-size:13px;margin:auto}.tools{column-gap:4px}#clearMonth{margin:0}#bulkTypes button{padding:8px 4px}.tools button.plain{gap:2px}}
+@media(max-width:365px){.tools .plain svg{display:none}}
 </style></head><body>
 <header><div><span class="logo"><svg viewBox="0 0 36 36"><path d="M5 13h21v6a10 10 0 0 1-10 10h-1A10 10 0 0 1 5 19Zm21 1h2a5 5 0 0 1-3 10M3 32h27M11 9c3-3-3-4 0-7m6 7c3-3-3-4 0-7m6 7c3-3-3-4 0-7"/></svg>YS Café</span><strong>근무 스케줄</strong><span class="right save" id="saved"></span><button id="excel">엑셀 다운로드</button></div></header>
 <main>
 <div class="nav"><button id="prev" aria-label="이전 달"></button><h1 id="month"></h1><button id="next" aria-label="다음 달"></button><button id="now">오늘</button>
 <form class="flex right" style="margin-top:0" id="search"><input type="date" id="date" aria-label="날짜 검색" min="1900-01-01" max="9999-12-31" required><button>날짜 이동</button></form></div>
 <section class="panel">
-<div class="tools"><div class="people" id="people"></div><button class="plain" id="manage">직원 관리</button><button class="plain" id="clearMonth"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>월별 일정 삭제</button><div class="legend" id="legend"></div></div>
+<div class="tools"><div class="people" id="people"></div><button class="plain" id="manage">직원 관리</button><button class="plain" id="bulk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/></svg>일괄 근무 배정</button><button class="plain" id="clearMonth"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>월별 일정 삭제</button><div class="legend" id="legend"></div></div>
 <p class="muted" id="hint"></p><div id="grid"></div></section>
 <section class="panel summary"><h2 id="totals"></h2><table><thead><tr><th>직원</th><th>오픈</th><th>마감</th><th>휴무</th><th>총 근무일</th></tr></thead><tbody id="counts"></tbody></table></section>
 <footer id="note" class="muted"></footer></main>
@@ -191,6 +201,64 @@ $('clearMonth').onclick=()=>{
    }
    chosen=null;modal.close();save()
  };
+};
+$('bulk').onclick=()=>{
+ const people=active();
+ openBox(title()+' 일괄 근무 배정',people.length?
+  '<p class="muted">선택한 직원에게 해당 월 1일부터 '+last()+'일까지 하루 한 가지 근무를 배정합니다.</p>'+
+  '<label for="bulkStaff">직원</label><select id="bulkStaff"><option value="">직원 선택</option>'+
+  people.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('')+'</select>'+
+  '근무 유형<div id="bulkTypes">'+types.map((v,i)=>'<button data-t="'+i+'" aria-pressed="false" class="s'+i+'">'+icon(i)+v+'</button>').join('')+'</div>'+
+  '<div id="preview" aria-live="polite">직원과 근무 유형을 선택하세요.</div>'+
+  '<label class="scope" id="skipWrap" style="display:none"><input type="checkbox" id="skip">기존 일정을 유지하고 빈 날짜만 배정</label>'+
+  '<div class="actions flex"><button id="bulkCancel">취소</button><button id="bulkApply" class="primary" disabled>일괄 배정</button></div>':
+  '<p>직원 관리에서 직원을 먼저 추가하세요.</p><button id="bulkCancel">닫기</button>');
+ $('bulkCancel').onclick=()=>modal.close();
+ if(!people.length)return;
+ let type=null;
+ function plan(){
+   const id=$('bulkStaff').value;
+   const empty=[],different=[],same=[];
+   for(let n=1;n<=last();n++){
+     const prev=db.days[day(n)]?.[id];
+     if(prev==null)empty.push(n);
+     else if(prev===type)same.push(n);
+     else different.push(n)
+   }
+   return {id,empty,different,same}
+ }
+ function preview(){
+   const {id,empty,different,same}=plan();
+   const ready=id!==''&&type!==null;
+   $('skipWrap').style.display=ready&&different.length?'flex':'none';
+   const changes=$('skip').checked?0:different.length;
+   const count=empty.length+changes;
+   $('bulkApply').disabled=!ready||!count;
+   $('bulkApply').textContent=!ready?'일괄 배정':count?count+'일 배정':'변경할 일정 없음';
+   $('preview').innerHTML=!ready?'직원과 근무 유형을 선택하세요.':
+     '신규 <b>'+empty.length+'일</b> · 변경 <b>'+changes+'일</b> · 유지 <b>'+(last()-count)+'일</b>'+
+     (different.length?'<details><summary>다른 근무가 있는 날짜 '+different.length+'일</summary>'+
+     types.map((v,i)=>{const dates=different.filter(n=>db.days[day(n)][id]===i);return dates.length?'<div>'+v+' '+dates.length+'일 ('+dates.join(', ')+')</div>':''}).join('')+'</details>':'')
+ }
+ $('bulkStaff').onchange=()=>{$('skip').checked=false;preview()};
+ $('skip').onchange=preview;
+ $('bulkTypes').onclick=e=>{
+   const b=e.target.closest('button');if(!b)return;
+   type=+b.dataset.t;
+   for(const x of $('bulkTypes').children){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))}
+   $('skip').checked=false;preview()
+ };
+ $('bulkApply').onclick=()=>{
+   const {id,empty,different}=plan(),person=people.find(p=>String(p.id)===id);
+   if(!person||type===null)return;
+   const replace=$('skip').checked?[]:different;
+   if(replace.length){
+     const counts=types.map((v,i)=>{const n=replace.filter(d=>db.days[day(d)][id]===i).length;return n?v+' '+n+'일':''}).filter(Boolean).join(', ');
+     if(!confirm(title()+' '+person.name+' 직원의 기존 일정 '+replace.length+'일('+counts+')을 '+types[type]+' 근무로 바꿀까요?\n빈 날짜 '+empty.length+'일에도 '+types[type]+' 근무를 배정합니다.\n취소하면 아무 일정도 변경되지 않습니다.'))return
+   }
+   for(const d of [...empty,...replace])(db.days[day(d)]??={})[id]=type;
+   chosen=null;modal.close();save()
+ }
 };
 render();
 // Uncompressed ZIP for a self-contained OOXML workbook.

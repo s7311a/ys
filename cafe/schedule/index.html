@@ -172,8 +172,10 @@ header strong{border:0;font-size:14px;line-height:1.25;letter-spacing:.035em;pad
 }
 </style><style>
 .offExact{color:#255caa;font-weight:800}
-.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"staff manage" "legend files";gap:9px 12px;align-items:center;padding:4px 4px 12px}
-.tools .people{grid-area:staff;min-width:0;width:auto}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"legend manage" "staff files";gap:9px 12px;align-items:center;padding:4px 4px 12px}
+.tools .people{grid-area:staff;min-width:0;width:auto;max-width:100%;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;scrollbar-width:thin;scrollbar-color:#b99e84 transparent;overscroll-behavior-x:contain;padding:2px 1px 4px}
+.tools .people .person{flex:0 0 auto;white-space:nowrap;min-width:72px;justify-content:center;min-height:34px}
+.tools .people .person svg{flex:0 0 14px}
 .tools .manageActions{grid-area:manage;display:flex;align-items:center;justify-content:flex-end;gap:8px}
 .tools .legend{grid-area:legend;justify-content:flex-start;width:auto;margin:0}
 .tools .legend button{flex:0 1 auto;min-width:78px}
@@ -182,11 +184,12 @@ header strong{border:0;font-size:14px;line-height:1.25;letter-spacing:.035em;pad
 .tools .files button svg{display:block;width:16px;height:16px;flex:none}
 .tools .manageActions .plain{min-height:34px;white-space:nowrap}
 @media(max-width:850px){
- .tools{grid-template-columns:1fr;grid-template-areas:"manage" "files" "staff" "legend";gap:7px;padding:4px 0 9px}
+ .tools{grid-template-columns:1fr;grid-template-areas:"manage" "files" "legend" "staff";gap:7px;padding:4px 0 9px}
  .tools .manageActions,.tools .files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%}
  .tools .manageActions .plain{justify-content:center;gap:4px;padding:5px 1px;margin:0}
  .tools .files{align-items:stretch}
- .tools .people{padding-top:7px;margin-top:2px;border-top:1px solid #e5d8ca}
+ .tools .legend{padding-top:7px;margin-top:2px;border-top:1px solid #e5d8ca}
+ .tools .people .person{flex:1 0 auto;min-width:80px}
  .tools #png{grid-column:auto}
  .tools .files button{font-size:13px;width:100%;padding:7px 2px;min-height:40px}
  .tools .legend{display:flex;width:100%;gap:5px}
@@ -233,6 +236,7 @@ function render(){
 $('month').textContent=title();$('date').value=focus;
 $('saved').innerHTML=failed?'저장 불가':icon(8)+' 이 브라우저에 저장';
 $('note').textContent=failed?'저장할 수 없습니다. 페이지를 닫기 전에 엑셀을 내려받으세요.':'이 브라우저에만 자동 저장됩니다. 다른 기기와 동기화되지 않으며 사이트 데이터를 지우면 기록이 삭제됩니다.';
+const peopleScroll=$('people').scrollLeft;
 $('people').innerHTML=active().map(p=>'<button draggable="true" class="person '+(chosen===p.id?'on':'')+'" data-id="'+p.id+'" aria-pressed="'+(chosen===p.id)+'">'+icon(6)+esc(p.name)+'</button>').join('');
 $('legend').innerHTML='<span class="muted">근무 유형</span>'+types.map((s,i)=>'<button data-type="'+i+'" aria-pressed="'+(shift===i)+'" class="s'+i+(shift===i?' on':'')+'">'+icon(i)+s+'</button>').join('');
 $('hint').textContent=chosen===null?'날짜를 눌러 편집하거나 근무 유형을 고른 뒤 직원을 날짜에 끌어 놓으세요. 같은 날 두 일정을 끌어 맞바꾸고, ×로 개별 삭제할 수 있어요.':db.staff.find(p=>p.id===chosen).name+' · '+types[shift]+' — 날짜를 누르면 배정됩니다. 직원 이름을 다시 누르면 선택이 해제됩니다.';
@@ -240,7 +244,7 @@ let g=week.map(d=>'<div class="week">'+d+'</div>').join('');
 for(let i=1-first();i<=Math.ceil((first()+last())/7)*7-first();i++){
 let d=dateOf(day(1));d.setDate(i);let k=key(d),other=i<1||i>last();
 g+='<div data-key="'+k+'" class="day '+(other?'other ':'')+(k===today()?'today':k===focus?'found':'')+'"><button class="num" aria-label="'+k+(other?' 읽기 전용':' 근무 편집')+'" '+(other||d.getFullYear()<1900||d.getFullYear()>9999?'disabled':'')+'>'+d.getDate()+'</button>'+entries(k).map(([p,t])=>'<span draggable="'+!other+'" data-staff="'+p.id+'" class="event s'+t+'" aria-label="'+esc(p.name)+' '+types[t]+'">'+icon(t)+esc(p.name)+'<b>'+types[t]+'</b>'+(other?'':'<button class="remove" aria-label="'+k+' '+esc(p.name)+' '+types[t]+' 삭제" title="이 배정 삭제">×</button>')+'</span>').join('')+'</div>'}
-$('grid').innerHTML=g;$('totals').textContent=title()+' 근무 집계';
+$('grid').innerHTML=g;$('people').scrollLeft=peopleScroll;$('totals').textContent=title()+' 근무 집계';
 $('counts').innerHTML=stats().map(([name,a,b,c,total])=>'<tr><th>'+esc(name)+'</th><td>'+a+'</td><td>'+b+'</td>'+offCell(name,c)+'<td>'+total+'</td></tr>').join('')||'<tr><td colspan="5">직원 관리에서 직원을 추가하세요.</td></tr>'
 }
 function go(k){if(k<'1900-01-01'||k>'9999-12-31')return;focus=k;month=k.slice(0,7);render()}
@@ -249,6 +253,13 @@ $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('now').onclick=()
 $('search').onsubmit=e=>{e.preventDefault();go($('date').value)};
 $('legend').onclick=e=>{let b=e.target.closest('button');if(b){shift=+b.dataset.type;render()}};
 $('people').onclick=e=>{let b=e.target.closest('button');if(b){let id=+b.dataset.id;chosen=chosen===id?null:id;render()}};
+$('people').addEventListener('wheel',e=>{
+ const row=e.currentTarget;
+ if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>0||row.scrollWidth<=row.clientWidth)return;
+ const d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?row.clientWidth:1);
+ const next=Math.max(0,Math.min(row.scrollWidth-row.clientWidth,row.scrollLeft+d));
+ if(next!==row.scrollLeft){row.scrollLeft=next;e.preventDefault()}
+},{passive:false});
 $('people').ondragstart=e=>{drag=+e.target.closest('button').dataset.id;e.dataTransfer.setData('text/plain',String(drag));e.dataTransfer.effectAllowed='copy'};
 const grid=$('grid');
 let swap=null;

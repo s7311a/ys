@@ -49,13 +49,23 @@ button.num{padding:0;min-height:0;background:transparent;border:0;color:inherit;
 @media(min-width:851px){.event:hover b,.event:focus-within b{margin-right:23px}}
 @media(max-width:650px){.event{min-height:18px}.remove{width:18px;height:18px}}
 #grid.swapping .remove{display:none}
+#clearMonth{color:#a54337;font-size:14px;gap:4px}
+#clearMonth svg{width:16px}
+.scope{display:flex;align-items:center;gap:10px;cursor:pointer;padding:12px;border:1px solid #dce3dc;border-radius:10px;margin:8px 0}
+.scope:has(:checked){border-color:#ae4134;background:#fff7f4}
+.scope:has(:disabled){opacity:.55;cursor:default}
+.scope input{accent-color:#a43b30;margin:0;min-height:0;width:17px;height:17px;flex:none}
+.scope strong{overflow-wrap:anywhere}
+#clearSubmit{color:white;background:#a43b30;border-color:transparent}
+#clearSubmit:disabled{opacity:.45;cursor:default}
+@media(max-width:650px){#clearMonth{font-size:13px;margin-left:auto}.tools:has(#clearMonth){justify-content:flex-start}.people{width:100%}#manage{margin-left:0}}
 </style></head><body>
 <header><div><span class="logo"><svg viewBox="0 0 36 36"><path d="M5 13h21v6a10 10 0 0 1-10 10h-1A10 10 0 0 1 5 19Zm21 1h2a5 5 0 0 1-3 10M3 32h27M11 9c3-3-3-4 0-7m6 7c3-3-3-4 0-7m6 7c3-3-3-4 0-7"/></svg>YS Café</span><strong>근무 스케줄</strong><span class="right save" id="saved"></span><button id="excel">엑셀 다운로드</button></div></header>
 <main>
 <div class="nav"><button id="prev" aria-label="이전 달"></button><h1 id="month"></h1><button id="next" aria-label="다음 달"></button><button id="now">오늘</button>
 <form class="flex right" style="margin-top:0" id="search"><input type="date" id="date" aria-label="날짜 검색" min="1900-01-01" max="9999-12-31" required><button>날짜 이동</button></form></div>
 <section class="panel">
-<div class="tools"><div class="people" id="people"></div><button class="plain" id="manage">직원 관리</button><div class="legend" id="legend"></div></div>
+<div class="tools"><div class="people" id="people"></div><button class="plain" id="manage">직원 관리</button><button class="plain" id="clearMonth"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>월별 일정 삭제</button><div class="legend" id="legend"></div></div>
 <p class="muted" id="hint"></p><div id="grid"></div></section>
 <section class="panel summary"><h2 id="totals"></h2><table><thead><tr><th>직원</th><th>오픈</th><th>마감</th><th>휴무</th><th>총 근무일</th></tr></thead><tbody id="counts"></tbody></table></section>
 <footer id="note" class="muted"></footer></main>
@@ -151,6 +161,37 @@ openBox('직원 관리','<p class="muted">삭제해도 기존 근무 기록은 �
 $('done').onclick=()=>modal.close();
 modal.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{let p=db.staff.find(x=>x.id===+b.dataset.remove);if(!confirm(p.name+' 직원을 목록에서 삭제할까요? 기존 배정은 유지됩니다.'))return;p.removed=true;chosen=null;save();manage()});
 $('add').onsubmit=e=>{e.preventDefault();let name=$('name').value.trim(),p=db.staff.find(x=>x.name===name);if(!name||p&&!p.removed){$('msg').textContent=name?'이미 등록한 이름입니다.':'이름을 입력하세요.';return}if(p)p.removed=false;else db.staff.push({name,id:db.seq++});save();manage();$('name').focus()}};
+$('clearMonth').onclick=()=>{
+ const keys=Array.from({length:last()},(_,i)=>day(i+1));
+ const count=id=>keys.reduce((n,k)=>n+(id==='all'?Object.keys(db.days[k]||{}).length:Number(db.days[k]?.[id]!=null)),0);
+ const total=count('all');
+ const options=[['all','전체 직원'],...db.staff.map(p=>[String(p.id),p.name])];
+ const labels=options.map(([id,name])=>{
+   const n=count(id);
+   return '<label class="scope"><input type="radio" name="scope" value="'+id+'" '+(n?'':'disabled')+'><strong>'+esc(name)+'</strong><span class="right">'+n+'건</span></label>'
+ }).join('');
+ openBox(title()+' 일정 삭제',total?
+   '<p class="muted">삭제할 대상을 선택하세요. 직원 명단과 다른 달의 일정은 유지됩니다.</p><div id="scopes">'+labels+'</div><div class="actions flex"><button id="keep">취소</button><button disabled id="clearSubmit">선택한 일정 삭제</button></div>':
+   '<p>이 달에 삭제할 일정이 없습니다.</p><div class="actions flex"><button id="keep">닫기</button></div>');
+ $('keep').onclick=()=>modal.close();
+ if(!total)return;
+ $('scopes').onchange=e=>{
+   $('clearSubmit').disabled=false;
+   $('clearSubmit').textContent=count(e.target.value)+'건 삭제';
+ };
+ $('clearSubmit').onclick=()=>{
+   const id=$('scopes').querySelector('input:checked')?.value;
+   if(!id||!count(id))return;
+   const who=id==='all'?'전체 직원':('직원 「'+options.find(o=>o[0]===id)[1]+'」');
+   if(!confirm(title()+' '+who+'의 일정 '+count(id)+'건을 삭제할까요?\n다른 달의 일정과 직원 명단은 유지됩니다. 삭제한 일정은 되돌릴 수 없습니다.'))return;
+   for(const k of keys){
+     if(!db.days[k])continue;
+     if(id==='all')delete db.days[k];
+     else{delete db.days[k][id];if(!Object.keys(db.days[k]).length)delete db.days[k]}
+   }
+   chosen=null;modal.close();save()
+ };
+};
 render();
 // Uncompressed ZIP for a self-contained OOXML workbook.
 function zip(files){

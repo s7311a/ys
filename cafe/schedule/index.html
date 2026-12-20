@@ -329,61 +329,74 @@ function shuffled(values){
  return a
 }
 function randomPlan(people){
- if(people.length!==3)return {error:'매일 오픈·마감·휴무를 한 명씩 배정하려면 등록 직원이 3명이어야 합니다. 현재 '+people.length+'명입니다.'};
- const rows=people.map(p=>({p,counts:[0,0,0],limit:offLimit(p)??last(),assigned:[]}));
- const dates=[],conflicts=[];
+ if(people.length<2)return {error:'오픈과 마감에 각각 한 명 이상 배정하려면 직원이 최소 2명 필요합니다.'};
+ const rows=people.map(p=>({p,counts:[0,0,0],limit:offLimit(p),days:[]}));
+ const dates=[],blocked=[];
  for(let n=1;n<=last();n++){
-  const k=day(n),record=db.days[k]||{},fixed=Object.values(record).filter(t=>t!=null);
-  const free=rows.filter(r=>record[r.p.id]==null);
-  if(fixed.length+free.length!==3){conflicts.push(n+'일 삭제된 직원 일정');continue}
-  const duplicate=types.filter((_,t)=>fixed.filter(v=>v===t).length>1);
-  if(duplicate.length){conflicts.push(n+'일 '+duplicate.join('·')+' 중복');continue}
-  for(const r of rows){const t=record[r.p.id];if(t!=null)r.counts[t]++}
-  dates.push({k,n,free,fixed})
+  const k=day(n),record=db.days[k]||{},fixed=[0,0,0],free=[];
+  for(const r of rows){
+   const t=record[r.p.id];
+   if(t==null){free.push(r);continue}
+   fixed[t]++;r.counts[t]++
+  }
+  const capacity=free.length-Number(!fixed[0])-Number(!fixed[1]);
+  if(capacity<0)blocked.push(n+'일');
+  const d={k,free,fixed,capacity,off:new Set()};
+  dates.push(d);
+  if(capacity>0)for(const r of free)r.days.push(d)
  }
- if(conflicts.length)return {error:'기존 일정이 겹칩니다. 해당 날짜를 먼저 수정해 주세요. '+conflicts.join(', ')};
- const need=dates.filter(d=>!d.fixed.includes(2));
- const left=rows.reduce((sum,r)=>sum+Math.max(0,r.limit-r.counts[2]),0);
- if(left<need.length)return {error:'휴무 한도가 총 '+(need.length-left)+'일 부족합니다. 직원 관리에서 이번 달 휴무 한도를 조정해 주세요.'};
- // Reassign only tentative days off along an augmenting path.
- function match(d,seen){
-  const load=r=>r.counts[2]+r.assigned.length;
-  const choices=shuffled(d.free).filter(r=>!seen.has(r)).sort((a,b)=>load(a)-load(b));
-  for(const r of choices)if(load(r)<r.limit){r.assigned.push(d);d.off=r;return true}
-  for(const r of choices){
-   if(seen.has(r))continue;
-   seen.add(r);
-   for(const old of shuffled(r.assigned))if(match(old,seen)){
-    r.assigned[r.assigned.indexOf(old)]=d;d.off=r;return true
-   }
+ if(blocked.length)return {error:blocked.join(', ')+'에 오픈과 마감을 모두 배정할 수 없습니다. 기존 일정을 확인해 주세요.'};
+ const finite=rows.filter(r=>r.limit!==null),flex=rows.filter(r=>r.limit===null);
+ const load=d=>d.fixed[2]+d.off.size;
+ // Find an augmenting path through tentative days off, never moving saved shifts.
+ function place(r,seen=new Set()){
+  if(seen.has(r))return false;
+  seen.add(r);
+  const options=shuffled(r.days.filter(d=>!d.off.has(r))).sort((a,b)=>load(a)-load(b));
+  for(const d of options)if(d.off.size<d.capacity){d.off.add(r);return true}
+  for(const d of options)for(const other of shuffled([...d.off])){
+   if(place(other,seen)){d.off.delete(other);d.off.add(r);return true}
   }
   return false
  }
- for(const d of shuffled(need).sort((a,b)=>a.free.length-b.free.length)){
-  if(!match(d,new Set()))return {error:d.n+'일에 휴무를 배정할 수 없습니다. '+d.free.map(r=>r.p.name).join('·')+'의 휴무 한도나 기존 일정을 확인해 주세요.'}
+ const requests=[];
+ for(const r of finite){
+  const need=Math.max(0,r.limit-r.counts[2]);
+  if(need>r.days.length)return {error:r.p.name+'의 휴무가 '+need+'일 더 필요하지만 배정 가능한 날은 '+r.days.length+'일입니다. 기존 일정이나 휴무 한도를 확인해 주세요.'};
+  for(let i=0;i<need;i++)requests.push(r)
  }
- const changes=[],pairs=[];
- function add(d,r,t){changes.push([d.k,r.p.id,t]);r.counts[t]++}
+ const capacity=dates.reduce((v,d)=>v+d.capacity,0);
+ if(requests.length>capacity)return {error:'오픈·마감을 매일 유지하려면 휴무를 총 '+(requests.length-capacity)+'일 줄여야 합니다. 직원별 한도나 기존 일정을 확인해 주세요.'};
+ for(const r of shuffled(requests))if(!place(r))return {error:'휴무 가능한 날짜가 겹쳐 모든 한도를 채울 수 없습니다. '+r.p.name+' 등의 기존 일정이나 휴무 한도를 확인해 주세요.'};
+ // Unlimited staff cover days without a break first, then aim for the normal allowance.
+ for(const d of shuffled(dates)){
+  if(load(d)||!d.capacity)continue;
+  const r=shuffled(flex.filter(r=>d.free.includes(r)&&(rows.length===3||r.counts[2]<10))).sort((a,b)=>a.counts[2]-b.counts[2])[0];
+  if(r){d.off.add(r);r.counts[2]++}
+ }
+ for(let i=0;i<10;i++)for(const r of shuffled(flex))if(r.counts[2]<10 && place(r))r.counts[2]++;
+ const changes=[],work=[];
  for(const d of dates){
-  if(d.off)add(d,d.off,2);
-  const work=d.free.filter(r=>r!==d.off);
-  if(work.length===1)add(d,work[0],d.fixed.includes(0)?1:0);
-  if(work.length===2)pairs.push({d,work})
+  for(const r of d.off){changes.push([d.k,r.p.id,2]);if(r.limit!==null)r.counts[2]++}
+  work.push({...d,staff:d.free.filter(r=>!d.off.has(r))})
  }
- // Compare orientations of the remaining open/close pairs using full-month totals.
  let best=Infinity,result=[];
- for(let i=0;i<100;i++){
+ for(let i=0;i<60;i++){
   const diff=new Map(rows.map(r=>[r,r.counts[0]-r.counts[1]])),trial=[];
-  for(const {d,work} of shuffled(pairs)){
-   let [a,b]=shuffled(work);
-   if(diff.get(a)>diff.get(b))[a,b]=[b,a];
-   diff.set(a,diff.get(a)+1);diff.set(b,diff.get(b)-1);trial.push([d,a,b])
+  for(const d of shuffled(work).sort((a,b)=>a.staff.length-b.staff.length)){
+   const [a,b]=d.fixed,n=d.staff.length;
+   const pool=shuffled(d.staff).sort((x,y)=>diff.get(x)-diff.get(y));
+   const target=(n+b-a)/2;
+   const split=x=>Math.max(Number(!a),Math.min(n-Number(!b),x));
+   let opens=split(Math.floor(target));
+   if(opens<split(Math.ceil(target))&&(diff.get(pool[opens])||Math.random()-.5)<0)opens++;
+   pool.forEach((r,j)=>{const t=j<opens?0:1;diff.set(r,diff.get(r)+(t?-1:1));trial.push([d.k,r,t])})
   }
   const score=[...diff.values()].reduce((v,x)=>v+x*x,0);
   if(score<best){best=score;result=trial}
-  if(score<=2)break
+  if(score<=rows.length && [...diff.values()].every(x=>Math.abs(x)<=1))break
  }
- for(const [d,a,b] of result){add(d,a,0);add(d,b,1)}
+ for(const [k,r,t] of result){changes.push([k,r.p.id,t]);r.counts[t]++}
  return {rows,changes}
 }
 function assignmentBox(random,body){
@@ -399,7 +412,7 @@ function randomMode(){
  const n=plan.changes.length,snapshot=localStorage.getItem(storage);
  if(!n){assignmentBox(true,'<p>이미 모든 직원의 일정이 채워져 있습니다.</p>');return}
  assignmentBox(true,'<p>기존 일정은 유지하고 빈 칸 <strong>'+n+'개</strong>를 채웁니다.</p>'+
- '<p class="muted">매일 오픈·마감·휴무를 각각 한 명씩 배정합니다.</p>'+
+ '<p class="muted">매일 오픈·마감에 최소 한 명씩 배정하고 직원별 휴무 한도를 채웁니다. 무제한 직원은 월 10일을 목표로 하며, 3인 근무 시 남는 휴무를 맡습니다.</p>'+
  '<table id="forecast"><caption>배정 후 예상 집계</caption><thead><tr><th>직원</th><th>오픈</th><th>마감</th><th>휴무</th></tr></thead><tbody>'+
  plan.rows.map(({p,counts:[a,b,c]})=>'<tr><th>'+esc(p.name)+'</th><td>'+a+'</td><td>'+b+'</td>'+offCell(p.name,c)+'</tr>').join('')+'</tbody></table>'+
  '<div class="actions flex"><button id="reroll">다시 뽑기</button><button class="primary" id="randomApply">배정 적용</button></div>');

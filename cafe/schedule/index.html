@@ -159,6 +159,10 @@ header strong{border:0;font-size:14px;line-height:1.25;letter-spacing:.035em;pad
 #forecast{table-layout:fixed;width:100%}
 #forecast th:first-child{width:30%}
 #randomApply:disabled{opacity:.5}
+</style><style>
+#grid .day.other{cursor:default;box-shadow:none;background:#faf7f2}
+#grid .other .event{opacity:.68}
+#grid .other>*{pointer-events:none}
 </style></head><body>
 <header><div><span class="logo">Baris Lab</span><strong>근무 일정표</strong></div></header>
 <main>
@@ -201,7 +205,7 @@ $('hint').textContent=chosen===null?'날짜를 눌러 편집하거나 근무 유
 let g=week.map(d=>'<div class="week">'+d+'</div>').join('');
 for(let i=1-first();i<=Math.ceil((first()+last())/7)*7-first();i++){
 let d=dateOf(day(1));d.setDate(i);let k=key(d),other=i<1||i>last();
-g+='<div data-key="'+k+'" class="day '+(other?'other ':'')+(k===today()?'today':k===focus?'found':'')+'"><button class="num" aria-label="'+k+' 근무 편집" '+(d.getFullYear()<1900||d.getFullYear()>9999?'disabled':'')+'>'+d.getDate()+'</button>'+entries(k).map(([p,t])=>'<span draggable="true" data-staff="'+p.id+'" class="event s'+t+'" aria-label="'+esc(p.name)+' '+types[t]+'">'+icon(t)+esc(p.name)+'<b>'+types[t]+'</b><button class="remove" aria-label="'+k+' '+esc(p.name)+' '+types[t]+' 삭제" title="이 배정 삭제">×</button></span>').join('')+'</div>'}
+g+='<div data-key="'+k+'" class="day '+(other?'other ':'')+(k===today()?'today':k===focus?'found':'')+'"><button class="num" aria-label="'+k+(other?' 읽기 전용':' 근무 편집')+'" '+(other||d.getFullYear()<1900||d.getFullYear()>9999?'disabled':'')+'>'+d.getDate()+'</button>'+entries(k).map(([p,t])=>'<span draggable="'+!other+'" data-staff="'+p.id+'" class="event s'+t+'" aria-label="'+esc(p.name)+' '+types[t]+'">'+icon(t)+esc(p.name)+'<b>'+types[t]+'</b>'+(other?'':'<button class="remove" aria-label="'+k+' '+esc(p.name)+' '+types[t]+' 삭제" title="이 배정 삭제">×</button>')+'</span>').join('')+'</div>'}
 $('grid').innerHTML=g;$('totals').textContent=title()+' 근무 집계';
 $('counts').innerHTML=stats().map(([name,a,b,c,total])=>'<tr><th>'+esc(name)+'</th><td>'+a+'</td><td>'+b+'</td>'+offCell(name,c)+'<td>'+total+'</td></tr>').join('')||'<tr><td colspan="5">직원 관리에서 직원을 추가하세요.</td></tr>'
 }
@@ -221,7 +225,7 @@ function clean(){
 document.ondragend=clean;
 grid.ondragstart=e=>{
  const item=e.target.closest('.event');
- if(!item||e.target.closest('.remove')){e.preventDefault();return}
+ if(!item||item.closest('.other')||e.target.closest('.remove')){e.preventDefault();return}
  swap={key:item.closest('.day').dataset.key,id:item.dataset.staff};
  e.dataTransfer.setData('text/plain',item.getAttribute('aria-label'));
  e.dataTransfer.effectAllowed='move';

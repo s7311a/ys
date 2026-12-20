@@ -457,8 +457,9 @@ async function readArchive(file){
 async function parseSchedule(file){
  const xml=await readArchive(file),book=await xml('xl/workbook.xml'),sheet=await xml('xl/worksheets/sheet1.xml'),strings=await xml('xl/sharedStrings.xml');
  ensure(book&&sheet);
- const sheets=book.querySelectorAll('sheet'),split=sheets.length===2;
- ensure(sheets.length===1||(split&&sheets[1].getAttribute('name')==='근무 집계'),'월별 달력과 근무 집계 시트를 원래 순서로 유지해 주세요.');
+ const formatMessage='최신 엑셀 양식만 업로드할 수 있습니다. 새 파일을 다운로드해 첫 열에 ‘근무 유형’이 있는 월별 근무 일정 시트를 사용해 주세요. 근무 집계 시트는 없어도 됩니다.';
+ const sheets=book.querySelectorAll('sheet');
+ ensure(sheets.length===1||(sheets.length===2&&sheets[1].getAttribute('name')==='근무 집계'),formatMessage);
  const m=book.querySelector('sheet').getAttribute('name');
  ensure(/^(19\d\d|[2-9]\d{3})-(0[1-9]|1[0-2])$/.test(m),'시트 이름을 원래 형식으로 유지해 주세요. 예: 2026-12');
  const textOf=e=>Array.from(e.querySelectorAll('t'),t=>t.textContent).join('');
@@ -476,24 +477,22 @@ async function parseSchedule(file){
  }
  const get=readCells(sheet);
  const label=Number(m.slice(0,4))+'년 '+Number(m.slice(5))+'월';
- ensure(get(0,1).includes(label)&&get(0,1).includes('근무'));
- const modern=['근무 유형','근무'].includes(get(0,2)),offset=modern?1:0;
- ensure(week.every((d,i)=>get(i+offset,2)===d));
+ const validTitle=(value,title)=>value.replace(/\s+/g,' ')==='Baris Lab | '+label+' '+title;
+ ensure(validTitle(get(0,1),'근무 스케줄')&&get(0,2)==='근무 유형'&&week.every((d,i)=>get(i+1,2)===d),formatMessage);
  const start=dateOf(m+'-01').getDay(),length=new Date(+m.slice(0,4),+m.slice(5),0).getDate();
  const names=new Set(),records=new Map();let count=0;
  function register(s){ensure(s&&s.length<=12&&!/[\x00-\x1f]/.test(s),'직원 이름은 한 줄에 한 명씩 12자 이내로 입력해 주세요.');names.add(s)}
  let r=3;
  for(let n=1-start;n<=length;n+=7,r+=4){
-   if(modern)ensure(get(0,r)==='날짜'&&types.every((t,i)=>get(0,r+i+1)===t),'첫 열의 날짜·오픈·마감·휴무 순서를 확인해 주세요.');
+   ensure(get(0,r)==='날짜'&&types.every((t,i)=>get(0,r+i+1)===t),'첫 열의 날짜·오픈·마감·휴무 순서를 확인해 주세요.');
    for(let j=0;j<7;j++){
-     const d=n+j,col=j+offset,valid=d>=1&&d<=length;
+     const d=n+j,col=j+1,valid=d>=1&&d<=length;
      ensure(get(col,r)===(valid?String(d):''),'달력 날짜와 시트의 연월이 일치하지 않습니다.');
      const assignments=new Map();
      for(let i=0;i<3;i++){
        const val=get(col,r+i+1);if(!val)continue;
        ensure(valid,'해당 월 밖에 근무 일정이 있습니다.');
        for(let name of val.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)){
-         if(!modern){ensure(name.startsWith(types[i]+' '));name=name.slice(types[i].length+1).trim()}
          register(name);ensure(!assignments.has(name),d+'일에 '+name+' 직원이 중복 배정됐습니다. 한 가지 근무만 남겨 주세요.');
          assignments.set(name,i);count++
        }
@@ -501,14 +500,16 @@ async function parseSchedule(file){
      if(valid)records.set(m+'-'+pad(d),assignments)
    }
  }
- if(split){
-   const summary=await xml('xl/worksheets/sheet2.xml');ensure(summary);
-   const totals=readCells(summary,true);
-   ensure(totals(0,1).includes(label)&&totals(0,1).includes('근무 집계')&&totals(0,2)==='직원');
-   for(let i=3;totals(0,i);i++)register(totals(0,i))
- }else{
- ensure(get(0,r)==='직원별 근무 집계'&&get(0,r+1)==='직원');
- for(let i=r+2;get(0,i);i++)register(get(0,i));
+ ensure(!get(0,r),formatMessage);
+ // A calendar alone is sufficient. A valid summary also preserves staff with no shifts.
+ if(sheets.length===2){
+   const summary=await xml('xl/worksheets/sheet2.xml');
+   if(summary){
+     const totals=readCells(summary,true);
+     if(validTitle(totals(0,1),'근무 집계')&&totals(0,2)==='직원'){
+       for(let i=3;totals(0,i);i++)register(totals(0,i))
+     }
+   }
  }
  return {m,label,names:[...names],records,count}
 }

@@ -182,9 +182,11 @@ header strong{border:0;font-size:14px;line-height:1.25;letter-spacing:.035em;pad
 .tools .files button svg{display:block;width:16px;height:16px;flex:none}
 .tools .manageActions .plain{min-height:34px;white-space:nowrap}
 @media(max-width:850px){
- .tools{grid-template-columns:1fr;grid-template-areas:"staff" "manage" "files" "legend";gap:7px;padding:4px 0 11px}
+ .tools{grid-template-columns:1fr;grid-template-areas:"manage" "files" "staff" "legend";gap:7px;padding:4px 0 9px}
  .tools .manageActions,.tools .files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%}
  .tools .manageActions .plain{justify-content:center;gap:4px;padding:5px 1px;margin:0}
+ .tools .files{align-items:stretch}
+ .tools .people{padding-top:7px;margin-top:2px;border-top:1px solid #e5d8ca}
  .tools #png{grid-column:auto}
  .tools .files button{font-size:13px;width:100%;padding:7px 2px;min-height:40px}
  .tools .legend{display:flex;width:100%;gap:5px}

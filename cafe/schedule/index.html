@@ -1,20 +1,142 @@
 <!doctype html>
-<html lang="ko">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>카페 근무표 | GitHub Pages 테스트</title>
-  <style>
-    body { margin: 0; min-height: 100svh; display: grid; place-items: center; background: #faf6ef; color: #35261e; font-family: system-ui, sans-serif; }
-    main { padding: 24px; text-align: center; }
-    small { color: #28644f; font-weight: 700; letter-spacing: .1em; }
-  </style>
-</head>
-<body>
-  <main>
-    <small>GITHUB PAGES TEST 01</small>
-    <h1>카페 근무표</h1>
-    <p>테스트 페이지가 정상적으로 열렸습니다.</p>
-  </main>
-</body>
-</html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YS Café · 근무 스케줄</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#213c35;background:#f6f6f1;font:15px/1.5 system-ui,"Malgun Gothic",sans-serif;letter-spacing:-.025em}
+button,input{font:inherit;letter-spacing:inherit;color:inherit;border:1px solid #dce3dc;border-radius:9px;background:white;padding:8px 13px;min-height:39px;min-width:0}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-weight:600}
+button:hover{filter:brightness(.96)}:focus-visible{outline:3px solid #bd8744;outline-offset:1px}
+svg{width:19px;height:19px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{background:#163f36;color:white}main,header>div{width:min(1160px,94%);margin:auto}
+.flex,header>div,.tools,.people,.legend,.nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header>div{min-height:76px}.logo{font:bold 26px Georgia;letter-spacing:-1px;display:flex;align-items:center;gap:10px}.logo svg{width:36px;height:36px;color:#ffda9d}
+header strong{border-left:1px solid #52716a;padding-left:18px;margin-left:8px;font-size:16px}
+.right{margin-left:auto}.save{font-size:13px;color:#d0e5d9}.save svg{width:16px}
+#excel{background:#ffe0a9;border:none;color:#263c31;margin-left:10px}
+.nav{margin:28px 0 18px;gap:8px}.nav button{padding:8px 10px}.nav h1{font-size:28px;letter-spacing:-1.4px;margin:0 6px;line-height:1.3}
+.panel{background:white;border:1px solid #dfe4dc;border-radius:17px;box-shadow:0 3px 8px #163f3605;overflow:hidden}
+.tools{padding:16px 20px;gap:12px}.people{gap:7px}.person{border-radius:22px;padding:5px 13px 5px 8px;background:#f4f7f4;cursor:grab}.person svg{color:#91a39c;width:14px}
+.muted,small{color:#657870;font-size:13px}.plain{border:0;padding:6px;color:#49685f;font-size:14px}.legend{gap:6px;margin-left:auto}.legend button{font-size:14px;min-height:34px;padding:6px 12px;border-color:transparent}.legend svg{width:16px;height:16px}
+.s0{color:#8c5007;background:#fff0cd}.s1{color:#504d9d;background:#eceaff}.s2{color:#126c5b;background:#def3e9}
+.on{box-shadow:inset 0 0 0 1.7px currentColor}
+#grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid #e3e8e3}
+.week{text-align:center;font-weight:600;padding:10px 0;font-size:14px;background:#f7f9f6;color:#597067}
+.day{position:relative;display:flex;align-items:stretch;flex-direction:column;justify-content:start;gap:3px;min-height:112px;border:0;border-top:1px solid #e5e9e3;border-right:1px solid #e5e9e3;border-radius:0;padding:7px 9px;text-align:left;font-weight:550}
+.day:nth-child(7n){border-right:0}#grid>*:nth-child(7n+1){color:#c65546}#grid>*:nth-child(7n){color:#446ead}
+.num{display:flex;width:28px;height:28px;align-items:center;justify-content:center;border-radius:50%;font-variant-numeric:tabular-nums}
+.other{background:#fafbf9}.other .num{opacity:.36}.today{background:#f1f8f3}.today .num{color:white;background:#17604e}.today:after{content:"오늘";position:absolute;top:12px;left:43px;color:#17604e;font-size:12px}
+.day:hover,.day.over,.found{background:#eff7f1;box-shadow:inset 0 0 0 2px #488675;filter:none}
+.event{display:flex;gap:5px;align-items:center;border-radius:6px;font-size:13px;padding:2px 6px;overflow-wrap:anywhere;white-space:normal}.event svg{width:14px;height:14px}.event b{margin-left:auto;font-size:12px;flex:none}
+#hint{padding:0 20px 14px;margin:0}
+.summary{margin:22px 0 10px}.summary h2{margin:0;padding:18px 22px;font-size:19px}
+table{border-collapse:collapse;width:100%;text-align:center;font-variant-numeric:tabular-nums}th,td{padding:13px 6px;border-top:1px solid #e7ebe6;overflow-wrap:anywhere}thead{background:#f7f9f6;font-size:14px}th:first-child{text-align:left;padding-left:24px;width:26%}td:last-child{font-weight:bold;color:#16604e}
+footer{padding:8px 0 38px}dialog{border:0;border-radius:20px;width:min(510px,95%);padding:22px;color:inherit;max-height:88dvh}dialog::backdrop{background:#0b211d66}
+h2{margin:0;font-size:20px}.row{display:flex;align-items:center;gap:6px;padding:14px 0;border-bottom:1px solid #e7ebe6}.row strong{flex:1;overflow-wrap:anywhere}.row button{padding:7px 10px;font-size:14px}.primary{background:#165542;color:white;border:none}form{margin-top:16px}form input{flex:1;width:100px}.actions{margin-top:20px;justify-content:flex-end}.danger{color:#ab493b}.error{color:#b34436}
+@media(max-width:850px){.legend{margin:0}.tools{justify-content:space-between}.day{padding:5px;min-height:98px}.event b{display:none}.save{display:none}}
+@media(max-width:650px){
+body{font-size:14px}header>div{min-height:64px;gap:6px}.logo{font-size:20px;gap:5px}.logo svg{width:27px}header strong{font-size:13px;padding-left:9px;margin-left:3px}#excel{font-size:13px;padding:7px 9px;margin-left:0}.nav{margin:17px 0 12px;gap:5px}.nav h1{font-size:21px;margin:0 3px}.nav button{padding:6px 8px}.nav .right{margin-left:0;width:100%;margin-top:4px}.nav input{flex:1;width:120px;padding:5px}
+.tools{padding:12px 10px 9px;gap:8px}.people{gap:4px}.person{font-size:13px;min-height:34px;padding:4px 7px;gap:1px}.plain{font-size:13px;padding:3px}.legend{width:100%;justify-content:space-between;gap:4px}.legend button{flex:1;padding:5px;font-size:13px}
+#hint{padding:0 12px 10px;font-size:12px}.week{font-size:12px;padding:7px}.day{min-height:83px;padding:3px 2px;gap:2px}.num{font-size:12px;width:21px;height:21px}.today:after{display:none}.event svg{width:10px;height:10px}.event{gap:1px}.event{font-size:11px;justify-content:center;padding:1px;line-height:1.45;border-radius:4px}.summary h2{padding:14px;font-size:17px}th,td,thead{font-size:13px;padding:10px 3px}th:first-child{padding-left:12px}dialog{padding:15px}.row{gap:4px}.row button{font-size:13px;padding:6px}.panel{border-radius:12px}
+}
+</style></head><body>
+<header><div><span class="logo"><svg viewBox="0 0 36 36"><path d="M5 13h21v6a10 10 0 0 1-10 10h-1A10 10 0 0 1 5 19Zm21 1h2a5 5 0 0 1-3 10M3 32h27M11 9c3-3-3-4 0-7m6 7c3-3-3-4 0-7m6 7c3-3-3-4 0-7"/></svg>YS Café</span><strong>근무 스케줄</strong><span class="right save" id="saved"></span><button id="excel">엑셀 다운로드</button></div></header>
+<main>
+<div class="nav"><button id="prev" aria-label="이전 달"></button><h1 id="month"></h1><button id="next" aria-label="다음 달"></button><button id="now">오늘</button>
+<form class="flex right" style="margin-top:0" id="search"><input type="date" id="date" aria-label="날짜 검색" min="1900-01-01" max="9999-12-31" required><button>날짜 이동</button></form></div>
+<section class="panel">
+<div class="tools"><div class="people" id="people"></div><button class="plain" id="manage">직원 관리</button><div class="legend" id="legend"></div></div>
+<p class="muted" id="hint"></p><div id="grid"></div></section>
+<section class="panel summary"><h2 id="totals"></h2><table><thead><tr><th>직원</th><th>오픈</th><th>마감</th><th>휴무</th><th>총 근무일</th></tr></thead><tbody id="counts"></tbody></table></section>
+<footer id="note" class="muted"></footer></main>
+<dialog id="modal" aria-labelledby="title"></dialog>
+<script>
+const $=id=>document.getElementById(id),types=['오픈','마감','휴무'],week=[...'일월화수목금토'],
+paths=['M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0','M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z','M3 7h14v6a7 7 0 0 1-14 0Zm14 1h2a3 3 0 0 1-2 6M2 22h17M7 2v2m5-2v2','M15 6l-6 6 6 6','M9 6l6 6-6 6','M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5','M8 5h1m6 0h1M8 12h1m6 0h1M8 19h1m6 0h1','M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M2 21v-2a7 6 0 0 1 14 0v2m3-12v6m-3-3h6','M5 12l4 4L19 6'];
+const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>',esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+$('prev').innerHTML=icon(3);$('next').innerHTML=icon(4);$('excel').insertAdjacentHTML('afterbegin',icon(5));$('manage').insertAdjacentHTML('afterbegin',icon(7));
+const pad=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),today=()=>key(new Date()),storage='ys.cafe.schedule.v1';
+let db={staff:['예슬','영현','희주'].map((name,id)=>({name,id})),days:{},seq:3},failed=false;
+try{db=JSON.parse(localStorage.getItem(storage))||db}catch{failed=true}
+let focus=today(),month=focus.slice(0,7),shift=0,chosen=null,drag=null;
+const active=()=>db.staff.filter(p=>!p.removed),day=n=>month+'-'+pad(n),dateOf=k=>new Date(k+'T12:00:00'),first=()=>dateOf(day(1)).getDay(),last=()=>new Date(+month.slice(0,4),+month.slice(5),0).getDate(),title=()=>month.slice(0,4)+'년 '+Number(month.slice(5))+'월';
+function save(){try{localStorage.setItem(storage,JSON.stringify(db));failed=false}catch{failed=true}render()}
+function stats(){return db.staff.map(p=>{let a=[0,0,0];for(let n=1;n<=last();n++){let v=db.days[day(n)]?.[p.id];if(v!=null)a[v]++}return [p.name,...a,a[0]+a[1],p.removed]}).filter(r=>!r[5]||r[4]+r[3])}
+const entries=k=>db.staff.map(p=>[p,db.days[k]?.[p.id]]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]);
+function render(){
+$('month').textContent=title();$('date').value=focus;
+$('saved').innerHTML=failed?'저장 불가':icon(8)+' 이 브라우저에 저장';
+$('note').textContent=failed?'저장할 수 없습니다. 페이지를 닫기 전에 엑셀을 내려받으세요.':'이 브라우저에만 자동 저장됩니다. 다른 기기와 동기화되지 않으며 사이트 데이터를 지우면 기록이 삭제됩니다.';
+$('people').innerHTML=active().map(p=>'<button draggable="true" class="person '+(chosen===p.id?'on':'')+'" data-id="'+p.id+'" aria-pressed="'+(chosen===p.id)+'">'+icon(6)+esc(p.name)+'</button>').join('');
+$('legend').innerHTML='<span class="muted">근무 유형</span>'+types.map((s,i)=>'<button data-type="'+i+'" aria-pressed="'+(shift===i)+'" class="s'+i+(shift===i?' on':'')+'">'+icon(i)+s+'</button>').join('');
+$('hint').textContent=chosen===null?'날짜를 눌러 편집하세요. 빠른 배정은 근무 유형과 직원을 선택한 뒤 날짜를 누르거나, 직원을 날짜로 끌어 놓으세요.':db.staff.find(p=>p.id===chosen).name+' · '+types[shift]+' — 날짜를 누르면 배정됩니다. 직원 이름을 다시 누르면 선택이 해제됩니다.';
+let g=week.map(d=>'<div class="week">'+d+'</div>').join('');
+for(let i=1-first();i<=Math.ceil((first()+last())/7)*7-first();i++){
+let d=dateOf(day(1));d.setDate(i);let k=key(d),other=i<1||i>last();
+g+='<button data-key="'+k+'" class="day '+(other?'other ':'')+(k===today()?'today':k===focus?'found':'')+'" '+(d.getFullYear()<1900||d.getFullYear()>9999?'disabled':'')+'><span class="num">'+d.getDate()+'</span>'+entries(k).map(([p,t])=>'<span class="event s'+t+'" aria-label="'+esc(p.name)+' '+types[t]+'">'+icon(t)+esc(p.name)+'<b>'+types[t]+'</b></span>').join('')+'</button>'}
+$('grid').innerHTML=g;$('totals').textContent=title()+' 근무 집계';
+$('counts').innerHTML=stats().map(([name,a,b,c,total])=>'<tr><th>'+esc(name)+'</th><td>'+a+'</td><td>'+b+'</td><td>'+c+'</td><td>'+total+'</td></tr>').join('')||'<tr><td colspan="5">직원 관리에서 직원을 추가하세요.</td></tr>'
+}
+function go(k){if(k<'1900-01-01'||k>'9999-12-31')return;focus=k;month=k.slice(0,7);render()}
+function move(n){if((month==="9999-12"&&n>0)||(month==="1900-01"&&n<0))return;let d=dateOf(day(1));d.setMonth(d.getMonth()+n);go(key(d))}
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('now').onclick=()=>go(today());
+$('search').onsubmit=e=>{e.preventDefault();go($('date').value)};
+$('legend').onclick=e=>{let b=e.target.closest('button');if(b){shift=+b.dataset.type;render()}};
+$('people').onclick=e=>{let b=e.target.closest('button');if(b){let id=+b.dataset.id;chosen=chosen===id?null:id;render()}};
+$('people').ondragstart=e=>{drag=+e.target.closest('button').dataset.id;e.dataTransfer.setData('text/plain',String(drag));e.dataTransfer.effectAllowed='copy'};
+function clean(){drag=null;document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))}
+document.ondragend=clean;
+$('grid').ondragover=e=>{let b=e.target.closest('button');if(b&&drag!==null){e.preventDefault();document.querySelector('.over')?.classList.remove('over');b.classList.add('over')}};
+function assign(k,id){focus=k;month=k.slice(0,7);(db.days[k]??={})[id]=shift;save()}
+$('grid').ondrop=e=>{e.preventDefault();let b=e.target.closest('button');if(b&&!b.disabled&&drag!==null)assign(b.dataset.key,drag);clean()};
+const modal=$('modal');
+function openBox(label,body){modal.innerHTML='<div class="flex"><h2 id="title">'+label+'</h2><button class="right plain" aria-label="닫기" id="close">✕</button></div>'+body;$('close').onclick=()=>modal.close();if(!modal.open)modal.showModal()}
+$('grid').onclick=e=>{let b=e.target.closest('button');if(!b)return;let k=b.dataset.key;
+if(chosen!==null)return assign(k,chosen);
+go(k);let draft={...db.days[k]},list=db.staff.filter(p=>!p.removed||draft[p.id]!=null);
+openBox(title()+' '+Number(k.slice(-2))+'일 ('+week[dateOf(k).getDay()]+')','<p class="muted">직원별로 근무 유형을 선택하세요.</p><div id="edit"></div><div class="actions flex"><button id="cancel">취소</button><button class="primary" id="apply">저장</button></div>');
+function draw(){ $('edit').innerHTML=list.map(p=>'<div class="row"><strong>'+esc(p.name)+'</strong>'+[...types,'비움'].map((s,i)=>'<button data-p="'+p.id+'" data-v="'+i+'" class="'+((draft[p.id]??3)===i?(i<3?'s'+i:'')+' on':'')+'" aria-pressed="'+((draft[p.id]??3)===i)+'">'+s+'</button>').join('')+'</div>').join('')||'직원 관리에서 직원을 추가하세요.'}
+draw();$('edit').onclick=e=>{let b=e.target.closest('button');if(!b)return;let {p,v}=b.dataset;if(v==='3')delete draft[p];else draft[p]=+v;draw()};
+$('cancel').onclick=()=>modal.close();$('apply').onclick=()=>{db.days[k]=draft;modal.close();save()}};
+$('manage').onclick=function manage(){
+openBox('직원 관리','<p class="muted">삭제해도 기존 근무 기록은 유지됩니다. 같은 이름을 추가하면 복원됩니다.</p>'+active().map(p=>'<div class="row"><strong>'+esc(p.name)+'</strong><button class="danger" data-remove="'+p.id+'">삭제</button></div>').join('')+'<form class="flex" id="add"><input id="name" required maxlength="12" placeholder="직원 이름" aria-label="직원 이름"><button class="primary">추가</button></form><p class="error" id="msg"></p><div class="actions flex"><button id="done">완료</button></div>');
+$('done').onclick=()=>modal.close();
+modal.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{let p=db.staff.find(x=>x.id===+b.dataset.remove);if(!confirm(p.name+' 직원을 목록에서 삭제할까요? 기존 배정은 유지됩니다.'))return;p.removed=true;chosen=null;save();manage()});
+$('add').onsubmit=e=>{e.preventDefault();let name=$('name').value.trim(),p=db.staff.find(x=>x.name===name);if(!name||p&&!p.removed){$('msg').textContent=name?'이미 등록한 이름입니다.':'이름을 입력하세요.';return}if(p)p.removed=false;else db.staff.push({name,id:db.seq++});save();manage();$('name').focus()}};
+render();
+// Uncompressed ZIP for a self-contained OOXML workbook.
+function zip(files){
+let enc=new TextEncoder(),parts=[],central=[],offset=0;
+function bytes(...nums){return Uint8Array.from(nums.flatMap(([n,size])=>Array.from({length:size},(_,i)=>n>>>(8*i)&255)))}
+for(let [path,str] of Object.entries(files)){
+let name=enc.encode(path),data=enc.encode(str),crc=-1;
+for(let c of data){crc^=c;for(let i=0;i<8;i++)crc=crc&1?(crc>>>1)^0xedb88320:crc>>>1}
+let block=bytes([20,2],[0,6],[33,2],[~crc,4],[data.length,4],[data.length,4],[name.length,2],[0,2]);
+parts.push(bytes([0x04034b50,4]),block,name,data);
+central.push(bytes([0x02014b50,4],[20,2]),block,bytes([0,10],[offset,4]),name);
+offset+=30+name.length+data.length}
+let n=Object.keys(files).length;
+return new Blob([...parts,...central,bytes([0x06054b50,4],[0,4],[n,2],[n,2],[central.reduce((a,b)=>a+b.length,0),4],[offset,4],[0,2])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
+}
+function workbook(){
+const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships',mime='application/vnd.openxmlformats-officedocument.spreadsheetml.',xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+const links=arr=>xml+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+arr.map(([type,path],i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/'+type+'" Target="'+path+'"/>').join('')+'</Relationships>';
+let rows=[],merges=[];
+function row(cells,style,height=23){
+let n=rows.length+1;rows.push('<row r="'+n+'" ht="'+height+'" customHeight="1">'+cells.map((v,i)=>'<c r="'+String.fromCharCode(65+i)+n+'" s="'+style+'" '+(typeof v==='number'?'><v>'+v+'</v>':'t="inlineStr"><is><t xml:space="preserve">'+esc(v)+'</t></is>')+'</c>').join('')+'</row>')}
+function heading(label){let n=rows.length+1;row([label],1,32);merges.push('<mergeCell ref="A'+n+':G'+n+'"/>')}
+heading(title()+' 카페 근무표');row(week,2);
+for(let n=1-first();n<=last();n+=7){
+let days=week.map((_,i)=>n+i>0&&n+i<=last()?n+i:'');row(days,2);
+types.forEach((t,i)=>{let lines=1;let values=days.map(d=>{if(!d)return '';let names=entries(day(d)).filter(x=>x[1]===i).map(x=>x[0].name);lines=Math.max(lines,names.length);return names.length?names.map(name=>t+' '+name).join('\n'):''});row(values,3+i,Math.min(405,lines*19+5))})}
+heading('직원별 근무 집계');row(['직원',...types,'총 근무일'],2);stats().forEach(r=>row(r.slice(0,5),0));
+let fills=['F0F3F1','163F36','E6EFEA','FFF0CD','ECEAFF','DEF3E9'];
+return zip({
+'[Content_Types].xml':xml+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+[['workbook','sheet.main'],['worksheets/sheet1','worksheet'],['styles','styles']].map(([p,t])=>'<Override PartName="/xl/'+p+'.xml" ContentType="'+mime+t+'+xml"/>').join('')+'</Types>',
+'_rels/.rels':links([['officeDocument','xl/workbook.xml']]),
+'xl/workbook.xml':xml+'<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets><sheet name="'+month+'" sheetId="1" r:id="rId1"/></sheets></workbook>',
+'xl/_rels/workbook.xml.rels':links([['worksheet','worksheets/sheet1.xml'],['styles','styles.xml']]),
+'xl/styles.xml':xml+'<styleSheet xmlns="'+ns+'"><fonts count="2"><font><sz val="11"/><name val="Malgun Gothic"/></font><font><b/><sz val="14"/><color rgb="FFFFFFFF"/><name val="Malgun Gothic"/></font></fonts><fills count="8"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+fills.map(c=>'<fill><patternFill patternType="solid"><fgColor rgb="FF'+c+'"/><bgColor indexed="64"/></patternFill></fill>').join('')+'</fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6">'+fills.map((_,i)=>'<xf numFmtId="0" fontId="'+(i===1?1:0)+'" fillId="'+(i+2)+'" borderId="0" xfId="0" applyFill="1" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>').join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+'xl/worksheets/sheet1.xml':xml+'<worksheet xmlns="'+ns+'"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><cols><col min="1" max="7" width="23" customWidth="1"/></cols><sheetData>'+rows.join('')+'</sheetData><mergeCells count="2">'+merges.join('')+'</mergeCells><pageMargins left="0.25" right="0.25" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="1"/></worksheet>'})}
+$('excel').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(workbook());a.download='카페_근무표_'+month+'.xlsx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
+</script></body></html>
+

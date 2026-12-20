@@ -233,8 +233,10 @@ paths=['M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L
 const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>',esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 $('prev').innerHTML=icon(3);$('next').innerHTML=icon(4);$('excel').insertAdjacentHTML('afterbegin',icon(5));$('manage').insertAdjacentHTML('afterbegin',icon(7));
 const pad=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),today=()=>key(new Date()),storage='ys.cafe.schedule.v1';
-let db={staff:['예슬','영현','희주'].map((name,id)=>({name,id})),days:{},seq:3},failed=false;
-try{db=JSON.parse(localStorage.getItem(storage))||db}catch{failed=true}
+const freshDB=()=>({staff:['예슬','영현','희주'].map((name,id)=>({name,id})),days:{},seq:3});
+let db=freshDB(),failed=false,loadedRaw=null;
+try{const raw=localStorage.getItem(storage);db=JSON.parse(raw)||db;loadedRaw=raw}catch{failed=true}
+const customStoragePrefix=storage+'.customCounts.v2.',customCache=new Map();let customFailed=false;
 let focus=today(),month=focus.slice(0,7),shift=0,chosen=null,drag=null;
 const active=()=>db.staff.filter(p=>!p.removed),day=n=>month+'-'+pad(n),dateOf=k=>new Date(k+'T12:00:00'),first=()=>dateOf(day(1)).getDay(),last=()=>new Date(+month.slice(0,4),+month.slice(5),0).getDate(),title=()=>month.slice(0,4)+'년 '+Number(month.slice(5))+'월';
 let pinMode=false;
@@ -244,7 +246,31 @@ function setPin(data,k,id,on){
  else if(data.pins?.[k]){delete data.pins[k][id];if(!Object.keys(data.pins[k]).length)delete data.pins[k]}
 }
 const pinMark='<svg class="pinMark" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2l8 8-3 1-4 5v4L4 9h4l5-4zM9.5 14.5L2 22"/></svg>';
-function save(){try{localStorage.setItem(storage,JSON.stringify(db));failed=false}catch{failed=true}render()}
+// Reject stale calendar writes rather than overwriting changes from another tab.
+function persistCalendar(next){
+ const current=localStorage.getItem(storage);
+ if(current!==loadedRaw)return false;
+ const raw=JSON.stringify(next);localStorage.setItem(storage,raw);loadedRaw=raw;return true
+}
+function syncCalendar(){
+ try{
+  const raw=localStorage.getItem(storage);if(raw===loadedRaw)return false;
+  const next=raw===null?freshDB():JSON.parse(raw);
+  if(!next||!Array.isArray(next.staff)||!next.days)throw Error('Invalid calendar');
+  db=next;loadedRaw=raw;failed=false;chosen=null;
+  if(raw===null){customCache.clear();customFailed=false;initDecember();migrateCustomCounts()}
+  return true
+ }catch{failed=true;return false}
+}
+function save(){
+ try{
+  if(!persistCalendar(db)){
+   syncCalendar();render();alert('다른 탭에서 일정이 변경되었습니다. 현재 변경사항은 저장되지 않았습니다. 최신 일정을 확인하고 다시 시도해 주세요.');return false
+  }
+  failed=false
+ }catch{failed=true;render();alert('브라우저에 일정을 저장할 수 없습니다. 저장 공간을 확인해 주세요.');return false}
+ render();return true
+}
 function offLimit(p){
  return p.offLimits && Object.hasOwn(p.offLimits,month) ? p.offLimits[month] : p.name==='예슬' ? null : p.name==='영현' ? 8 : 10
 }
@@ -289,11 +315,47 @@ function initDecember(){
   }
   db.dec2026DefaultCountsV2=true;changed=true;
  }
- if(changed)try{localStorage.setItem(storage,JSON.stringify(db));failed=false}catch{failed=true}
+ if(changed)try{if(!persistCalendar(db))syncCalendar();else failed=false}catch{failed=true}
 }
 initDecember();
-const customConfig=()=>db.customCounts?.[month],customEnabled=()=>customConfig()?.enabled===true;
-const customDrafts=new Map();
+// Month-specific custom settings are independent of calendar writes, including
+// writes from an older cached page. Migrate all existing settings exactly once.
+function migrateCustomCounts(){
+ for(const [m,config] of Object.entries(db.customCounts||{})){
+  try{const k=customStoragePrefix+m;if(localStorage.getItem(k)===null)localStorage.setItem(k,JSON.stringify(config))}
+  catch{customFailed=true}
+ }
+}
+migrateCustomCounts();
+function customConfig(m=month){
+ try{
+  const raw=localStorage.getItem(customStoragePrefix+m);
+  const config=raw===null?db.customCounts?.[m]:JSON.parse(raw);
+  if(config)customCache.set(m,config);else customCache.delete(m);
+  return config
+ }catch{customFailed=true;return customCache.get(m)??db.customCounts?.[m]}
+}
+const customEnabled=()=>customConfig()?.enabled===true;
+function saveCustomConfig(config){
+ try{
+  localStorage.setItem(customStoragePrefix+month,JSON.stringify(config));
+  customCache.set(month,config);customFailed=false;return true
+ }catch{customFailed=true;alert('커스텀 집계를 저장할 수 없습니다. 브라우저 저장 공간을 확인해 주세요.');return false}
+}
+const customDrafts=new Map(),customDraftBases=new Map();let displayedCustomState;
+function clearCustomDraft(m){customDrafts.delete(m);customDraftBases.delete(m)}
+function syncView(){
+ if($('modal').open||drag)return;
+ if(syncCalendar())render();
+ else if(JSON.stringify(customConfig())!==displayedCustomState)renderCounts()
+}
+window.addEventListener('storage',e=>{
+ if(e.key===null||e.key===storage){syncView();return}
+ if(e.key===customStoragePrefix+month&&!$('modal').open&&!drag)renderCounts()
+});
+window.addEventListener('pageshow',syncView);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncView()});
+window.addEventListener('focus',syncView);
 function displayStats(useDraft=false){
  return stats().map(row=>{
   if(!customEnabled())return row;
@@ -303,7 +365,7 @@ function displayStats(useDraft=false){
  })
 }
 function renderCounts(){
- const enabled=customEnabled();$('customCounts').checked=enabled;$('saveCounts').hidden=!enabled;
+ const config=customConfig(),enabled=config?.enabled===true;displayedCustomState=JSON.stringify(config);$('customCounts').checked=enabled;$('saveCounts').hidden=!enabled;
  $('counts').innerHTML=displayStats(true).map(([name,a,b,c,total])=>{
   if(!enabled)return '<tr><th>'+esc(name)+'</th><td>'+a+'</td><td>'+b+'</td>'+offCell(name,c)+workCell(name,total)+'</tr>';
   const p=db.staff.find(p=>p.name===name),limit=offLimit(p);
@@ -313,29 +375,37 @@ function renderCounts(){
 }
 $('customCounts').onchange=e=>{
  const enabled=e.target.checked;
+ if(JSON.stringify(customConfig())!==displayedCustomState){renderCounts();alert('다른 탭에서 커스텀 집계가 변경되었습니다. 최신 상태를 확인하고 다시 시도해 주세요.');return}
  if(!enabled&&!confirm('커스텀 집계를 해제하고 실제 근무 일정 기준으로 돌아갈까요? 수정한 집계 값은 삭제됩니다.')){e.target.checked=true;return}
- db.customCounts??={};customDrafts.delete(month);
  const values={};if(enabled)for(const [name,a,b,c] of stats()){values[db.staff.find(p=>p.name===name).id]=[a,b,c]}
- db.customCounts[month]={enabled,values};save()
+ if(saveCustomConfig({enabled,values}))clearCustomDraft(month);
+ render()
 };
 $('counts').addEventListener('input',e=>{
  const input=e.target.closest('.customCount');if(!input)return;
  const row=input.closest('tr'),inputs=[...row.querySelectorAll('.customCount')],v=inputs.map(i=>i.value);
- if(!customDrafts.has(month))customDrafts.set(month,{});customDrafts.get(month)[input.dataset.id]=v;
+ if(!customDrafts.has(month)){
+  customDrafts.set(month,{});customDraftBases.set(month,JSON.stringify(customConfig()))
+ }
+ customDrafts.get(month)[input.dataset.id]=v;
  row.lastElementChild.innerHTML=workCount(db.staff.find(p=>String(p.id)===input.dataset.id),inputs.slice(0,2).every(i=>i.checkValidity())?Number(v[0])+Number(v[1]):null);
 });
 $('saveCounts').onclick=()=>{
- if(!customEnabled())return;const inputs=[...$('counts').querySelectorAll('.customCount')];
+ const config=customConfig();if(!config?.enabled){renderCounts();return}
+ if(!customDraftBases.has(month)&&JSON.stringify(config)!==displayedCustomState){renderCounts();alert('다른 탭에서 커스텀 집계가 변경되었습니다. 최신 상태를 확인하고 다시 시도해 주세요.');return}
+ if(customDraftBases.has(month)&&customDraftBases.get(month)!==JSON.stringify(config)&&!confirm('다른 탭에서 커스텀 집계가 변경되었습니다. 현재 화면의 입력값으로 저장할까요?'))return;
+ const inputs=[...$('counts').querySelectorAll('.customCount')];
  const invalid=inputs.find(i=>!i.checkValidity());if(invalid){invalid.reportValidity();return}
- const values={...customConfig().values};for(const i of inputs){if(!Object.hasOwn(values,i.dataset.id))values[i.dataset.id]=[0,0,0];values[i.dataset.id][Number(i.dataset.type)]=Number(i.value)}
- db.customCounts[month]={enabled:true,values};customDrafts.delete(month);save();
- if(!failed){$('saveCounts').textContent='저장 완료';setTimeout(()=>{$('saveCounts').textContent='저장'},1500)}
+ const values=JSON.parse(JSON.stringify(config.values||{}));for(const i of inputs){if(!Object.hasOwn(values,i.dataset.id))values[i.dataset.id]=[0,0,0];values[i.dataset.id][Number(i.dataset.type)]=Number(i.value)}
+ if(!saveCustomConfig({enabled:true,values})){render();return}
+ clearCustomDraft(month);render();
+ $('saveCounts').textContent='저장 완료';setTimeout(()=>{$('saveCounts').textContent='저장'},1500)
 };
 const entries=k=>db.staff.map(p=>[p,db.days[k]?.[p.id]]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]);
 function render(){
 $('month').textContent=title();$('date').value=focus;
-$('saved').innerHTML=failed?'저장 불가':icon(8)+' 이 브라우저에 저장';
-$('note').textContent=failed?'저장할 수 없습니다. 페이지를 닫기 전에 엑셀을 내려받으세요.':'이 브라우저에만 자동 저장됩니다. 다른 기기와 동기화되지 않으며 사이트 데이터를 지우면 기록이 삭제됩니다.';
+$('saved').innerHTML=failed||customFailed?'저장 불가':icon(8)+' 이 브라우저에 저장';
+$('note').textContent=failed||customFailed?'저장할 수 없습니다. 페이지를 닫기 전에 엑셀을 내려받으세요.':'이 브라우저에만 자동 저장됩니다. 다른 기기와 동기화되지 않으며 사이트 데이터를 지우면 기록이 삭제됩니다.';
 const peopleScroll=$('people').scrollLeft;
 $('people').innerHTML=active().map(p=>'<button draggable="true" class="person '+(chosen===p.id?'on':'')+'" data-id="'+p.id+'" aria-pressed="'+(chosen===p.id)+'">'+icon(6)+esc(p.name)+'</button>').join('');
 $('legend').innerHTML='<span class="muted">근무 유형</span>'+types.map((s,i)=>'<button data-type="'+i+'" aria-pressed="'+(shift===i)+'" class="s'+i+(shift===i?' on':'')+'">'+icon(i)+s+'</button>').join('');
@@ -406,6 +476,7 @@ grid.ondrop=e=>{
  clean()
 };
 const modal=$('modal');
+modal.addEventListener('close',syncView);
 function openBox(label,body){modal.innerHTML='<div class="flex"><h2 id="title">'+label+'</h2><button class="right plain" aria-label="닫기" id="close">✕</button></div>'+body;$('close').onclick=()=>modal.close();if(!modal.open)modal.showModal()}
 grid.onclick=e=>{
 let b=e.target.closest('.day');if(!b||b.querySelector('.num').disabled)return;let k=b.dataset.key;
@@ -870,9 +941,7 @@ function previewImport({m,label,names,records,count}){
  $('cancelLoad').onclick=()=>modal.close();
  $('load').onclick=()=>{
    try{
-     const current=localStorage.getItem(storage);
-     if(failed||(current&&JSON.stringify(JSON.parse(current))!==JSON.stringify(db)))return importError('저장 상태를 확인하고 새로고침한 다음 다시 시도해 주세요.');
-     localStorage.setItem(storage,JSON.stringify(next))
+     if(failed||!persistCalendar(next))return importError('저장 상태를 확인하고 새로고침한 다음 다시 시도해 주세요.')
    }catch{return importError('브라우저 저장 공간을 확인해 주세요.')}
    db=next;chosen=null;modal.close();go(today().startsWith(m)?today():m+'-01');
    $('totals').scrollIntoView({block:'nearest'});

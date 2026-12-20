@@ -198,7 +198,7 @@ function offLimit(p){
 function offCell(name,count){
  const limit=offLimit(db.staff.find(p=>p.name===name));
  const used=limit!==null && count>limit ? '<strong class="offOver" aria-label="휴무 '+count+'일, 한도 초과">'+count+'</strong>' : count;
- return '<td class="offCount">'+used+'<span class="offMax"> / '+(limit===null?'무제한':limit)+'</span></td>'
+ return '<td class="offCount">'+used+(limit===null?'':'<span class="offMax"> / '+limit+'</span>')+'</td>'
 }
 function stats(){return db.staff.map(p=>{let a=[0,0,0];for(let n=1;n<=last();n++){let v=db.days[day(n)]?.[p.id];if(v!=null)a[v]++}return [p.name,...a,a[0]+a[1],p.removed]}).filter(r=>!r[5]||r[4]+r[3])}
 const entries=k=>db.staff.map(p=>[p,db.days[k]?.[p.id]]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]);

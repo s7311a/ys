@@ -210,9 +210,10 @@ header strong{border:0;font-size:14px;line-height:1.25;letter-spacing:.035em;pad
 #edit .choices{grid-column:1/-1;display:flex;gap:5px}
 #edit .choices button{flex:1;padding:6px 2px}
 #edit button:disabled{opacity:.52;cursor:not-allowed}
-#grid .event.pinned{cursor:default}
+#grid .event.pinned{cursor:default;background:#d9effb;color:#245471}
 #grid .event.pinned:hover b{margin-right:0}
-#grid .event .pinMark{color:#007db9;fill:#72d2ff;stroke:currentColor;width:14px;height:14px;flex:none}
+#grid .event .pinMark{color:inherit;fill:none;stroke:currentColor;stroke-width:1.8;width:14px;height:14px;flex:none}
+@media(max-width:850px){#grid .event.pinned{flex-wrap:wrap;justify-content:center;column-gap:2px;row-gap:0}#grid .event.pinned b{display:block;flex:0 0 100%;margin:0;text-align:center;font-size:10px;line-height:1.1}}
 @media(max-width:650px){#grid .event .pinMark{width:10px;height:10px}#legend button{padding-inline:1px;gap:2px}#legend .pinCheck{padding-inline:1px;font-size:12px}}
 </style></head><body>
 <header><div><span class="logo">Baris Lab</span><strong>근무 일정표</strong></div></header>
@@ -811,7 +812,7 @@ $('xlsx').onchange=async e=>{
 // Render the selected month independently of viewport size and scroll position.
 function calendarPNG(){
  const width=1456,margin=28,cw=200,top=150;
- const colors=[['#ffedc8','#704105'],['#f6d9c8','#71351c'],['#e7edcf','#3b501a']];
+ const colors=[['#ffedc8','#704105'],['#f6d9c8','#71351c'],['#e7edcf','#3b501a']],pinColors=['#d9effb','#245471'];
  const slots=Array.from({length:Math.ceil((first()+last())/7)*7},(_,i)=>{
    const n=i-first()+1;
    return n<1||n>last()?null:{n,items:entries(day(n))}
@@ -852,11 +853,17 @@ function calendarPNG(){
      if(!s)continue;
      label(String(s.n),x+14,y+22,21,dateColor(c),'left',700);
      s.items.forEach(([person,t],j)=>{
-       const middle=y+55+34*j,[bg,fg]=colors[t];
+       const lock=pinned(day(s.n),person.id),middle=y+55+34*j,[bg,fg]=lock?pinColors:colors[t];
        rect(x+9,middle-15,cw-19,30,bg,6);
        label(types[t],x+18,middle,15,fg,'left',650,34);
        rect(x+56,middle-8,1,16,fg+'55');
-       label(person.name,x+66,middle,17,fg,'left',600,cw-84)
+       label(person.name,x+66,middle,17,fg,'left',600,cw-(lock?106:84));
+       if(lock){
+         ctx.save();ctx.translate(x+cw-31,middle-9);ctx.scale(.75,.75);
+         ctx.strokeStyle=fg;ctx.lineWidth=1.8;ctx.lineCap='round';ctx.lineJoin='round';
+         ctx.stroke(new Path2D('M14 2l8 8-3 1-4 5v4L4 9h4l5-4zM9.5 14.5L2 22'));
+         ctx.restore()
+       }
      })
    }
    y+=h

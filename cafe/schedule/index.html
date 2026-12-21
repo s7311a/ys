@@ -216,7 +216,12 @@ header strong{border:0;font-size:14px;line-height:1.25;letter-spacing:.035em;pad
 @media(max-width:850px){#grid .event.pinned b{display:none}}
 @media(max-width:650px){#grid .event .pinMark{width:10px;height:10px}#legend button{padding-inline:1px;gap:2px}#legend .pinCheck{padding-inline:1px;font-size:12px}}
 .customCheck{margin-left:auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer;font-size:14px}.customCheck input{appearance:auto;min-height:0;width:17px;height:17px;margin:0;padding:0;accent-color:#754823}.customCount{width:3.5em;min-height:30px;padding:3px 2px;text-align:center;appearance:textfield}.customCount::-webkit-inner-spin-button,.customCount::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}#saveCounts[hidden]{display:none}#saveCounts{min-height:32px;padding:4px 12px;background:#452614;color:#fffaf0}.customCount:invalid{border-color:#b34436}@media(max-width:650px){.customCheck{font-size:12px}.customCount{width:2.6em;font-size:12px}.summary td{padding-inline:1px}#saveCounts{font-size:12px;padding:3px 8px}}
-</style></head><body>
+</style><style>
+/* 공휴일: 일요일과 동일한 색상. 인접 월 읽기 전용 스타일 유지. */
+#grid .day.public-holiday:not(.other) .num{color:#af2c20}
+#grid .day.today.public-holiday:not(.other) .num{background:#af2c20;color:#fffaf0}
+</style>
+</head><body>
 <header><div><span class="logo">Baris Lab</span><strong>근무 일정표</strong></div></header>
 <main>
 <div class="nav"><h1 id="month"></h1><button id="prev" aria-label="이전 달"></button><button id="now">오늘</button><button id="next" aria-label="다음 달"></button>
@@ -402,6 +407,33 @@ $('saveCounts').onclick=()=>{
  $('saveCounts').textContent='저장 완료';setTimeout(()=>{$('saveCounts').textContent='저장'},1500)
 };
 const entries=k=>db.staff.map(p=>[p,db.days[k]?.[p.id]]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]);
+// 공휴일 표시 전용 (근무 데이터와 분리). 월력요항 기반 기본값 + 연도별 공개 JSON 갱신.
+const holidaySeed={
+ '2026':{'01-01':'신정','02-16':'설 연휴','02-17':'설날','02-18':'설 연휴','03-01':'삼일절','03-02':'대체공휴일(삼일절)','05-01':'노동절','05-05':'어린이날','05-24':'부처님오신날','05-25':'대체공휴일(부처님오신날)','06-03':'전국동시지방선거','06-06':'현충일','07-17':'제헌절','08-15':'광복절','08-17':'대체공휴일(광복절)','09-24':'추석 연휴','09-25':'추석','09-26':'추석 연휴','10-03':'개천절','10-05':'대체공휴일(개천절)','10-09':'한글날','12-25':'성탄절'},
+ '2027':{'01-01':'신정','02-06':'설 연휴','02-07':'설날','02-08':'설 연휴','02-09':'대체공휴일(설날)','03-01':'삼일절','05-01':'노동절','05-03':'대체공휴일(노동절)','05-05':'어린이날','05-13':'부처님오신날','06-06':'현충일','07-17':'제헌절','07-19':'대체공휴일(제헌절)','08-15':'광복절','08-16':'대체공휴일(광복절)','09-14':'추석 연휴','09-15':'추석','09-16':'추석 연휴','10-03':'개천절','10-04':'대체공휴일(개천절)','10-09':'한글날','10-11':'대체공휴일(한글날)','12-25':'성탄절','12-27':'대체공휴일(성탄절)'}
+};
+const holidayData=new Map(),holidayRequested=new Set();
+function holidayName(k){return holidayData.get(k)||holidaySeed[k.slice(0,4)]?.[k.slice(5)]||''}
+function paintHolidays(){
+ for(const cell of $('grid').querySelectorAll('.day[data-key]')){
+   const k=cell.dataset.key,name=holidayName(k),num=cell.querySelector('.num');
+   cell.classList.toggle('public-holiday',!!name);
+   if(name)num.title=name;else num.removeAttribute('title');
+ }
+}
+function loadHolidays(){
+ paintHolidays();
+ const years=new Set([...$('grid').querySelectorAll('.day[data-key]')].map(cell=>cell.dataset.key.slice(0,4)));
+ for(const year of years){
+   if(+year<2018||+year>new Date().getFullYear()+2||holidayRequested.has(year))continue;
+   holidayRequested.add(year);
+   fetch('https://holidays.hyunbin.page/'+year+'.json',{credentials:'omit'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{
+     if(!data||Array.isArray(data)||typeof data!=='object')throw Error();
+     for(const [date,names] of Object.entries(data))if(date.startsWith(year+'-')&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Array.isArray(names)&&names.length&&names.every(n=>typeof n==='string'))holidayData.set(date,names.join(' · '));
+     paintHolidays();
+   }).catch(()=>{});
+ }
+}
 function render(){
 $('month').textContent=title();$('date').value=focus;
 $('saved').innerHTML=failed||customFailed?'저장 불가':icon(8)+' 이 브라우저에 저장';
@@ -419,7 +451,7 @@ g+='<div data-key="'+k+'" class="day '+(other?'other ':'')+(k===today()?'today':
  const lock=pinned(k,p.id);
  return '<span draggable="'+(!other&&!lock)+'" data-staff="'+p.id+'" class="event s'+t+(lock?' pinned':'')+'" aria-label="'+esc(p.name)+' '+types[t]+(lock?' 고정':'')+'" '+(lock?'title="고정 일정 · 날짜 편집에서 해제"':'')+'>'+(lock?pinMark:icon(t))+esc(p.name)+'<b>'+types[t]+'</b>'+(other||lock?'':'<button class="remove" aria-label="'+k+' '+esc(p.name)+' '+types[t]+' 삭제" title="이 배정 삭제">×</button>')+'</span>'
 }).join('')+'</div>'}
-$('grid').innerHTML=g;$('people').scrollLeft=peopleScroll;$('totals').textContent=title()+' 근무 집계';
+$('grid').innerHTML=g;loadHolidays();$('people').scrollLeft=peopleScroll;$('totals').textContent=title()+' 근무 집계';
 renderCounts()
 }
 function go(k){if(k<'1900-01-01'||k>'9999-12-31')return;focus=k;month=k.slice(0,7);render()}
@@ -998,7 +1030,7 @@ function calendarPNG(){
      const x=margin+c*cw,s=slots[r*7+c];
      rect(x,y+1,cw-1,h-1,s?'#fffefa':'#f4efe8');
      if(!s)continue;
-     label(String(s.n),x+14,y+22,21,dateColor(c),'left',700);
+     label(String(s.n),x+14,y+22,21,holidayName(day(s.n))?dateColor(0):dateColor(c),'left',700);
      s.items.forEach(([person,t],j)=>{
        const lock=pinned(day(s.n),person.id),middle=y+55+34*j,[bg,fg]=lock?pinColors:colors[t];
        rect(x+9,middle-15,cw-19,30,bg,6);

@@ -280,6 +280,13 @@ footer::after{content:"🎄  ✧  ⛄  ✧  🎁";display:block;text-align:cente
 @media(hover:hover){.tools button{transition:transform .16s,box-shadow .16s}.tools button:hover{transform:translateY(-1px);box-shadow:0 3px 9px #a48b5526}}
 @media(max-width:650px){.nav h1::after{font-size:.58em;margin-inline-start:1px}#grid .day.other:not(:has(.event))::after{font-size:18px;right:4px;bottom:6px}#grid .day:not(.other):is([data-key$="-12-24"],[data-key$="-12-25"])::before{font-size:12px;right:5px;top:6px}.summary .sumHead h2::after{font-size:.72em;margin-left:1px}footer::after{font-size:16px;letter-spacing:2px}}
 @media(max-width:350px){.nav h1::after,.summary .sumHead h2::after{display:none}#grid .day:not(.other):is([data-key$="-12-24"],[data-key$="-12-25"])::before{right:2px;font-size:10px}}
+/* A compact antique fable-book winter landscape. Previous seasonal banner remains in Git for optional restoration. */
+header{background-color:#465135;background-image:linear-gradient(90deg,#465135 0%,#465135 max(0px,calc(100% - clamp(638px,62.7vw,1055px) + 10px)),transparent max(24%,calc(100% - clamp(460px,45vw,770px)))),url("christmas-fable.png");background-repeat:no-repeat;background-size:100% 100%,auto 190%;background-position:center,right 60%;border-bottom:3px solid #c4a46a;color:#fff9e9}
+header>div{min-height:clamp(112px,11vw,185px)}.logo{color:#fff9e9;text-shadow:0 2px 8px #2d3522a0}header strong{color:#fff7e4;border-color:#e7d4ad80}
+header::after{opacity:.16}
+@media(max-width:850px){header{background-image:linear-gradient(90deg,#465135 0%,#465135 max(24%,calc(100% - 504px)),#46513566 max(43%,calc(100% - 390px)),transparent max(65%,calc(100% - 278px))),url("christmas-fable.png");background-size:100% 100%,auto 153%;background-position:center,right 61%}header>div{min-height:112px;justify-content:center;gap:5px;padding:10px 2%}.logo{font-size:clamp(30px,8vw,38px)}header::after{opacity:.12}}
+@media(max-width:350px){header>div{min-height:104px}.logo{font-size:30px}}
+
 </style>
 </head><body>
 <header><div><span class="logo">Baris Lab</span><strong>근무 일정표</strong></div></header>

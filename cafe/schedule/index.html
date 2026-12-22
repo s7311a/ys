@@ -221,6 +221,35 @@ header strong{border:0;font-size:14px;line-height:1.25;letter-spacing:.035em;pad
 #grid .day.public-holiday:not(.other) .num{color:#af2c20}
 #grid .day.today.public-holiday:not(.other) .num{background:#af2c20;color:#fffaf0}
 </style>
+<style id="christmas-theme">
+/* Christmas theme (temporary). Remove only this block to restore the original design. Original: 85def4796dac5df942d293050fa35e5652a55f1d. */
+:root{--ink:#263e35;--rule:#dcded3;--paper:#fffdf8}
+body{background:linear-gradient(180deg,#e5eee7 0,#f7f3eb 370px,#faf8f4 100%);color:var(--ink)}
+header{position:relative;isolation:isolate;overflow:hidden;border-bottom:4px solid #d8b374;background-color:#164638;background-image:radial-gradient(circle at 10% 20%,#fff6e9b0 0 1px,transparent 2px),radial-gradient(circle at 68% 60%,#fff6e980 0 1.5px,transparent 2.5px),radial-gradient(circle at 93% 18%,#fff6e980 0 2px,transparent 3px),linear-gradient(112deg,#123f32 0%,#205544 52%,#793733 85%,#862d36 100%);background-size:83px 79px,113px 91px,139px 113px,100% 100%;background-position:0 0,0 0,0 0,center;color:#fffbf0}
+header>div{position:relative;z-index:1}
+header::after{content:"✧  ❄  ✦";position:absolute;right:4%;top:50%;transform:translateY(-50%);color:#f2d9a6;font-size:clamp(30px,5vw,82px);letter-spacing:.12em;opacity:.65;pointer-events:none;white-space:nowrap}
+.logo{color:#fff8e4;text-shadow:0 2px 15px #0a221b55}header strong{color:#fff9ed;border-color:#dfc38b80;text-shadow:none}
+.nav h1{color:#234b38}.nav #now{color:#8b2634;border-color:#caa9a7;background:#fff6f4}
+button,input,#bulkStaff,.offSelect{border-color:var(--rule)}
+.plain,#bulk,#clearMonth{color:#28513d}#clearMonth{color:#9d303b}
+.person{background:#edf3ed;border-color:#d5e2d8}.person svg{color:#507464}
+#upload,#png{background:#fffdf8;color:#28513d;border-color:#b9cbbd}#excel,.primary,#saveCounts{background:#8b303c;color:#fffaf0;border-color:#8b303c}
+#grid,.summary{border-color:#c4d0c3;box-shadow:0 6px 22px #1d432a0b}
+.week,thead{background:#e6efe6;color:#29503c}
+.day,.day.other,.day.today{background:#fffdfa;border-color:var(--rule)}#grid .day.other{background:#f0f2ed}.other .num{color:#79857b}
+#grid .day.today{background:#ebf5ec}#grid .day.today:not(.public-holiday) .num{background:#286044;color:#fffdf8}.today:after{color:#286044}
+.day:hover,.day.over,.found{background:#f3f8ee;box-shadow:inset 0 0 0 2px #8ca68d}
+#grid>*:nth-child(7n+1){color:#af2c20}#grid>*:nth-child(7n){color:#365188}
+.s0{background:#fff0cd;color:#764708}.s0 svg{color:#af730d}
+.s1{background:#f8dde0;color:#922f3c}.s1 svg{color:#a63b49}
+.s2{background:#e0eee1;color:#275c3c}.s2 svg{color:#398253}
+/* Keep pinned events, holiday dates and summary status colors as in the original. */
+.summary .sumHead{background:#fffdf8}td:last-child{color:#28513d}.offMax{color:#776454}
+.muted,.save,small,#hint{color:#65776a}dialog{background:#fffdf8}dialog::backdrop{background:#122c2280}#preview,#report,.assignTabs{background:#eaf1e8}
+.customCheck input{accent-color:#286044}.tools .legend{border-top-color:#cfdcd0}
+@media(max-width:650px){header::after{right:4%;font-size:clamp(23px,7vw,36px);letter-spacing:0;opacity:.55}.logo{max-width:70%}}
+@media(max-width:350px){header::after{content:"❄";font-size:26px}}
+</style>
 </head><body>
 <header><div><span class="logo">Baris Lab</span><strong>근무 일정표</strong></div></header>
 <main>

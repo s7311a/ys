@@ -257,6 +257,29 @@ header::after{content:"";inset:0;transform:none;z-index:0;background-image:radia
 #grid,.summary{border-color:#c9c5a9}.summary .sumHead{border-top:3px solid #d7b268}
 @media(max-width:850px){header{background-image:linear-gradient(180deg,#0a2d20 0%,#0a2d20 22%,#0a2d2080 36%,transparent 47%),url("christmas-banner.png");background-size:100% 100%,auto 77%;background-position:center,right bottom}header>div{display:flex;flex-flow:column nowrap;align-items:flex-start;justify-content:flex-start;min-height:230px;gap:5px;padding:12px 2%}.logo{font-size:clamp(32px,6vw,46px);max-width:none}header strong{border:0;font-size:14px;padding:0;margin:0 0 0 2px;line-height:1.25}header::after{opacity:.25}}
 @media(max-width:350px){header>div{min-height:215px}}
+/* Storybook details outside the header: all decorative layers are click-through. */
+body{background-image:radial-gradient(circle,#fff 0 2px,transparent 3px),radial-gradient(circle,#d4dfd2 0 1.5px,transparent 2.5px),radial-gradient(circle,#ead8b4 0 1px,transparent 2px),linear-gradient(180deg,#e5eee7 0,#fffaf0 440px,#f7f3eb 100%);background-size:76px 83px,131px 113px,189px 161px,100% 100%;background-position:0 0,31px 52px,84px 20px,center}
+body::after{content:"";position:fixed;inset:0;z-index:3;pointer-events:none;background-image:radial-gradient(circle,#e2eee7 0 1.5px,transparent 2.5px),radial-gradient(circle,#d6bd8d 0 1px,transparent 2px);background-size:173px 163px,233px 211px;opacity:.32;animation:storybookSnow 36s linear infinite}
+@keyframes storybookSnow{to{background-position:173px 326px,233px 422px}}
+@media(prefers-reduced-motion:reduce){body::after{animation:none}}
+.nav h1::after{content:" ✧";color:#bf9448;display:inline-block;font-size:.7em;vertical-align:middle;margin-inline-start:4px;text-shadow:0 0 8px #e9c77380}
+#grid,.summary{box-shadow:0 0 0 2px #fbf7e9,0 0 0 3px #d9c697,0 6px 18px #31513d10}
+#grid .week{background:linear-gradient(180deg,#eaf2e2,#dce9da);box-shadow:inset 0 3px 0 #c9aa6a}
+#grid .day:not(.other):not(.today):nth-child(7n+1){background-color:#fff8f4}
+#grid .day:not(.other):not(.today):nth-child(7n){background-color:#f8fbf4}
+#grid .day.other:not(:has(.event))::after{content:"❄";position:absolute;bottom:10px;right:11px;font-size:27px;line-height:1;opacity:.4;pointer-events:none;color:#a9bdb1}
+#grid .day.other:not(:has(.event)):nth-child(4n+1)::after{content:"🎄"}
+#grid .day.other:not(:has(.event)):nth-child(4n+2)::after{content:"⛄"}
+#grid .day.other:not(:has(.event)):nth-child(4n+3)::after{content:"🎁"}
+#grid .day:not(.other):is([data-key$="-12-24"],[data-key$="-12-25"]){background-image:linear-gradient(135deg,#fffdf8,#fbefe2)}
+#grid .day:not(.other):is([data-key$="-12-24"],[data-key$="-12-25"])::before{content:"🎁";position:absolute;right:10px;top:9px;font-size:17px;line-height:1;pointer-events:none}
+#grid .day:not(.other)[data-key$="-12-25"]::before{content:"🎄"}
+.summary .sumHead{background-image:radial-gradient(circle at 85% 26%,#d7c59888 0 1px,transparent 2px),radial-gradient(circle at 52% 70%,#b6ccb8aa 0 1px,transparent 2px),linear-gradient(90deg,#fffdf8,#f3f7eb,#fffdf8);background-size:40px 37px,61px 44px,100% 100%}
+.summary .sumHead h2::after{content:" ✦";color:#bd954b;font-size:.85em;margin-left:4px}
+footer::after{content:"🎄  ✧  ⛄  ✧  🎁";display:block;text-align:center;margin:18px auto 4px;font-size:20px;letter-spacing:4px;color:#b7904c;opacity:.82;pointer-events:none}
+@media(hover:hover){.tools button{transition:transform .16s,box-shadow .16s}.tools button:hover{transform:translateY(-1px);box-shadow:0 3px 9px #a48b5526}}
+@media(max-width:650px){.nav h1::after{font-size:.58em;margin-inline-start:1px}#grid .day.other:not(:has(.event))::after{font-size:18px;right:4px;bottom:6px}#grid .day:not(.other):is([data-key$="-12-24"],[data-key$="-12-25"])::before{font-size:12px;right:5px;top:6px}.summary .sumHead h2::after{font-size:.72em;margin-left:1px}footer::after{font-size:16px;letter-spacing:2px}}
+@media(max-width:350px){.nav h1::after,.summary .sumHead h2::after{display:none}#grid .day:not(.other):is([data-key$="-12-24"],[data-key$="-12-25"])::before{right:2px;font-size:10px}}
 </style>
 </head><body>
 <header><div><span class="logo">Baris Lab</span><strong>근무 일정표</strong></div></header>

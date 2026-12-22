@@ -1056,7 +1056,70 @@ $('xlsx').onchange=async e=>{
  finally{$('upload').disabled=false}
 };
 // Render the selected month independently of viewport size and scroll position.
+// Christmas PNG is a separate renderer; removing the season CSS restores the original PNG automatically.
+async function christmasCalendarPNG(){
+ const width=1456,margin=28,cw=200,headerH=146,top=204;
+ const snapshotMonth=month,snapshotTitle=title(),firstDay=first(),lastDay=last();
+ const colors=[['#fff0cd','#764708'],['#f8dde0','#922f3c'],['#e0eee1','#275c3c']],pinColors=['#d9effb','#245471'];
+ const slots=Array.from({length:Math.ceil((firstDay+lastDay)/7)*7},(_,i)=>{
+  const n=i-firstDay+1;if(n<1||n>lastDay)return null;
+  const k=day(n);return {n,holiday:!!holidayName(k),items:entries(k).map(([p,t])=>({name:p.name,t,lock:pinned(k,p.id)}))}
+ });
+ const heights=[];for(let i=0;i<slots.length;i+=7)heights.push(52+34*Math.max(3,...slots.slice(i,i+7).map(s=>s?.items.length||0)));
+ const height=top+heights.reduce((a,b)=>a+b,0)+margin,scale=Math.min(2,Math.sqrt(12000000/(width*height)),8000/height);
+ const canvas=document.createElement('canvas');canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);
+ const ctx=canvas.getContext('2d');ctx.scale(canvas.width/width,canvas.height/height);
+ function rect(x,y,w,h,color,r=0){ctx.fillStyle=color;if(!r||!ctx.roundRect)ctx.fillRect(x,y,w,h);else{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}}
+ function label(str,x,y,size,color,align='left',weight=600,max=400){ctx.font=weight+' '+size+'px system-ui, "Malgun Gothic", sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(str,x,y,max)}
+ function dot(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+ function ornament(x,y,kind,size=24,alpha=1){
+  ctx.save();ctx.translate(x,y);ctx.scale(size/24,size/24);ctx.globalAlpha=alpha;
+  if(kind==='tree'){
+   rect(-2,7,4,5,'#8b603d');for(let i=0;i<3;i++){const a=5+i*3,b=-10+i*5;ctx.fillStyle=['#4d804c','#397044','#285b39'][i];ctx.beginPath();ctx.moveTo(0,b-3);ctx.lineTo(-a,b+8);ctx.lineTo(a,b+8);ctx.closePath();ctx.fill()}
+   dot(0,-12,2,'#d3ad51');dot(-4,1,1.4,'#d9b861');dot(5,5,1.4,'#bf4c44')
+  }else if(kind==='gift'){
+   rect(-9,-6,18,17,'#bc4d4b',2);rect(-10,-7,20,4,'#a7373c',1);rect(-2,-7,4,18,'#e4bd69');rect(-9,1,18,3,'#e4bd69');ctx.strokeStyle='#d7a641';ctx.lineWidth=1.8;ctx.beginPath();ctx.ellipse(-3,-10,4,2.5,.45,0,Math.PI*2);ctx.ellipse(3,-10,4,2.5,-.45,0,Math.PI*2);ctx.stroke()
+  }else if(kind==='snowman'){
+   dot(0,5,7,'#e6ebe4');dot(0,-5,5,'#f5f4ec');rect(-6,-10,12,2,'#536a50');rect(-4,-14,8,5,'#536a50',1);rect(-6,-1,12,3,'#b95a50',1);dot(-2,-5,.8,'#475443');dot(2,-5,.8,'#475443');dot(0,5,1,'#788a76')
+  }else{
+   ctx.strokeStyle='#9bb4a4';ctx.lineWidth=1.5;ctx.lineCap='round';for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*9,Math.sin(a)*9);ctx.stroke()}
+  }ctx.restore()
+ }
+ // Same-origin banner, captured at the start; schedule data is already snapshotted.
+ let banner=null;
+ try{const match=getComputedStyle(document.querySelector('header')).backgroundImage.match(/url("([^"]+)")/);const src=new URL(match?.[1]||'christmas-fable.png',document.baseURI);if(src.origin===location.origin){const img=new Image();img.src=src.href;await img.decode();banner=img}}catch{}
+ rect(0,0,width,height,'#faf7ed');
+ for(let i=0;i<150;i++)dot((i*97+23)%width,(i*53+19)%height,1+(i%3)*.35,i%2?'#e4d7b8':'#e4ece0');
+ rect(0,0,width,headerH,'#465135');
+ if(banner){
+  const dh=headerH*1.9,dw=dh*banner.naturalWidth/banner.naturalHeight,x=width-dw,y=(headerH-dh)*.6;
+  ctx.save();ctx.beginPath();ctx.rect(0,0,width,headerH);ctx.clip();ctx.drawImage(banner,x,y,dw,dh);
+  const fade=ctx.createLinearGradient(Math.max(0,x+8),0,Math.min(width,x+dw*.32),0);fade.addColorStop(0,'#465135');fade.addColorStop(1,'#46513500');rect(0,0,width,headerH,fade);ctx.restore()
+ }
+ ctx.fillStyle='#fff9e9';ctx.font='54px Georgia, serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('Baris Lab',margin+6,51,490);
+ label(snapshotTitle+' 근무 일정표',margin+8,105,25,'#fff7e4','left',650,510);rect(0,headerH,width,3,'#c4a46a');
+ const ink='#263e35',line='#dcded3',dateColor=i=>i===0?'#af2c20':i===6?'#365188':ink;
+ rect(margin-3,top-45,cw*7+6,height-top-margin+48,'#d3bc86',7);
+ rect(margin-1,top-43,cw*7+2,height-top-margin+44,line);
+ for(let c=0;c<7;c++){rect(margin+c*cw,top-42,cw,42,'#e6efe6');rect(margin+c*cw,top-42,cw,2,'#c9aa6a');label(week[c],margin+(c+.5)*cw,top-21,19,dateColor(c),'center',700)}
+ let y=top;
+ heights.forEach((h,r)=>{
+  for(let c=0;c<7;c++){
+   const x=margin+c*cw,s=slots[r*7+c],special=s&&snapshotMonth.endsWith('-12')&&(s.n===24||s.n===25);
+   rect(x,y+1,cw-1,h-1,s?(special?'#fbefe2':c===0?'#fff8f4':c===6?'#f8fbf4':'#fffdfa'):'#f0f2ed');
+   if(!s){ornament(x+cw-25,y+h-24,['snow','tree','snowman','gift'][(r*7+c)%4],25,.45);continue}
+   label(String(s.n),x+14,y+22,21,s.holiday?dateColor(0):dateColor(c),'left',700);
+   if(special)ornament(x+cw-22,y+22,s.n===24?'gift':'tree',22);
+   s.items.forEach(({name,t,lock},j)=>{
+    const middle=y+55+34*j,[bg,fg]=lock?pinColors:colors[t];rect(x+9,middle-15,cw-19,30,bg,6);label(types[t],x+18,middle,15,fg,'left',650,34);rect(x+56,middle-8,1,16,fg+'55');label(name,x+66,middle,17,fg,'left',600,cw-(lock?106:84));
+    if(lock){ctx.save();ctx.translate(x+cw-31,middle-9);ctx.scale(.75,.75);ctx.strokeStyle=fg;ctx.lineWidth=1.8;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(new Path2D('M14 2l8 8-3 1-4 5v4L4 9h4l5-4zM9.5 14.5L2 22'));ctx.restore()}
+   })
+  }y+=h
+ });
+ return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error()),'image/png'))
+}
 function calendarPNG(){
+ if(document.getElementById("christmas-theme"))return christmasCalendarPNG();
  const width=1456,margin=28,cw=200,top=150;
  const colors=[['#ffedc8','#704105'],['#f6d9c8','#71351c'],['#e7edcf','#3b501a']],pinColors=['#d9effb','#245471'];
  const slots=Array.from({length:Math.ceil((first()+last())/7)*7},(_,i)=>{

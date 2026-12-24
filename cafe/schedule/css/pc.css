@@ -1,0 +1,26 @@
+/* Desktop-first toolbar layout and wide-screen adjustments. */
+@media(min-width:851px){.event:hover b,.event:focus-within b{margin-right:23px}}
+
+@media(min-width:1050px){.day{padding:7px 12px 10px;gap:3px}.week{font-size:16px;padding:8px}}
+
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"legend manage" "staff files";gap:9px 12px;align-items:center;padding:4px 4px 12px}
+
+.tools .people{grid-area:staff;min-width:0;width:auto;max-width:100%;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;scrollbar-width:thin;scrollbar-color:#b99e84 transparent;overscroll-behavior-x:contain;padding:2px 1px 4px}
+
+.tools .people .person{flex:0 0 auto;white-space:nowrap;min-width:72px;justify-content:center;min-height:34px}
+
+.tools .people .person svg{flex:0 0 14px}
+
+.tools .manageActions{grid-area:manage;display:flex;align-items:center;justify-content:flex-end;gap:8px}
+
+.tools .legend{grid-area:legend;justify-content:flex-start;width:auto;margin:0}
+
+.tools .legend button{flex:0 1 auto;min-width:78px}
+
+.tools .files{grid-area:files;display:flex;width:auto;gap:6px;justify-content:flex-end}
+
+.tools .files button{display:flex;align-items:center;justify-content:center;min-width:0;white-space:nowrap;font-size:13px;min-height:36px;padding:7px 11px;gap:5px;flex:0 1 auto}
+
+.tools .files button svg{display:block;width:16px;height:16px;flex:none}
+
+.tools .manageActions .plain{min-height:34px;white-space:nowrap}

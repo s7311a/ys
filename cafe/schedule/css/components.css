@@ -1,0 +1,43 @@
+/* Pinned events, custom summary and public holidays. */
+.pinCheck{display:inline-flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap;cursor:pointer;color:#315e79}
+
+.pinCheck input{appearance:auto;min-height:0;width:16px;height:16px;margin:0;padding:0;accent-color:#087cb4;flex:none}
+
+.pinCheck:has(:checked){font-weight:700;color:#036897}
+
+.pinCheck:has(:disabled){opacity:.5}
+
+#legend .pinCheck{padding:5px 4px}
+
+#edit .row{display:grid;grid-template-columns:1fr auto;gap:8px}
+
+#edit .choices{grid-column:1/-1;display:flex;gap:5px}
+
+#edit .choices button{flex:1;padding:6px 2px}
+
+#edit button:disabled{opacity:.52;cursor:not-allowed}
+
+#grid .event.pinned{cursor:default;background:#d9effb;color:#245471}
+
+#grid .event.pinned:hover b{margin-right:0}
+
+#grid .event .pinMark{color:inherit;fill:none;stroke:currentColor;stroke-width:1.8;width:14px;height:14px;flex:none}
+
+.customCheck{margin-left:auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer;font-size:14px}
+
+.customCheck input{appearance:auto;min-height:0;width:17px;height:17px;margin:0;padding:0;accent-color:#754823}
+
+.customCount{width:3.5em;min-height:30px;padding:3px 2px;text-align:center;appearance:textfield}
+
+.customCount::-webkit-inner-spin-button,.customCount::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+
+#saveCounts[hidden]{display:none}
+
+#saveCounts{min-height:32px;padding:4px 12px;background:#452614;color:#fffaf0}
+
+.customCount:invalid{border-color:#b34436}
+
+/* 공휴일: 일요일과 동일한 색상. 인접 월 읽기 전용 스타일 유지. */
+#grid .day.public-holiday:not(.other) .num{color:#af2c20}
+
+#grid .day.today.public-holiday:not(.other) .num{background:#af2c20;color:#fffaf0}

@@ -1,0 +1,183 @@
+/* Default Baris Lab skin and shared component styling. */
+:root{--ink:#352014;--rule:#ded4c8;--paper:#fffcf8}
+
+body{background:linear-gradient(#fbf4ea,#fcf9f5 600px);color:var(--ink)}
+
+header{background-color:#361f11}
+
+header{background-image:linear-gradient(90deg,#1b0d0466,transparent 63%,#1b0d041a),url("../../baris.jpg");background-position:50% 49%;background-size:cover;color:#fff9ee}
+
+main,header>div{width:min(1480px,95%)}
+
+header>div{min-height:clamp(112px,11vw,185px);padding:0 1%}
+
+.logo{font:normal clamp(42px,4.7vw,78px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.043em;text-shadow:0 1px 10px #210f0866}
+
+header strong{font-size:clamp(17px,1.65vw,26px);font-weight:500;border-color:#fff5dc99;margin-left:18px;padding-left:26px;text-shadow:0 1px 6px #20110c}
+
+#excel{margin-left:auto;background:#fffaf2f7;color:#301c0f;padding:12px 20px;box-shadow:0 2px 10px #27170030}
+
+button,input,#bulkStaff{border-color:var(--rule);border-radius:8px;background-color:var(--paper);color:var(--ink)}
+
+button:hover{filter:brightness(.94)}
+
+.primary,.today .num{background:#452614;color:#fffaf0}
+
+.nav{margin:17px 0 13px;gap:6px}
+
+.nav h1{font-size:clamp(29px,2.6vw,42px);margin:0 15px 0 7px}
+
+.nav button{padding:7px 10px}
+
+.nav input{width:175px}
+
+.tools{padding:4px 4px 16px;gap:12px}
+
+.panel:not(.summary){border:0;background:none;box-shadow:none;overflow:visible;border-radius:0}
+
+.plain,#bulk,#clearMonth{border:none;background:none;color:#402718;font-size:15px}
+
+#clearMonth:hover,.danger{color:#9e3820}
+
+.person{padding:6px 13px 6px 8px;gap:8px;border-radius:8px}
+
+.person svg{color:#624937}
+
+.legend .muted{display:none}
+
+.s0{color:#663b04;background:#ffedc8}
+
+.s1{color:#6d361e;background:#f6d9c8}
+
+.s2{color:#36471a;background:#e7edcf}
+
+.s0 svg{color:#bd7200}
+
+.s1 svg{color:#81461d;fill:currentColor}
+
+.s2 svg{color:#4d681f;fill:currentColor;stroke-width:1.25}
+
+#grid,.summary{border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--paper)}
+
+.week,thead{font-weight:650;color:#372317;background:#fffbf6}
+
+.day,.day.other,.day.today{background:#fffdfa;border-color:var(--rule)}
+
+.day.other{background:#faf7f2}
+
+.other .num{color:#877d74;opacity:.65}
+
+.day.today{background:#fff9ee}
+
+.today:after{color:#774627}
+
+.day:hover,.day.over,.found{box-shadow:inset 0 0 0 2px #ac7745;background:#fff6e8}
+
+#grid>*:nth-child(7n+1){color:#af2c20}
+
+#grid>*:nth-child(7n){color:#365188}
+
+.num{font-size:16px;font-weight:600!important}
+
+.event{padding:2px 8px;gap:7px;line-height:1.35;font-size:14px}
+
+.event b{font-size:13px;font-weight:550}
+
+#hint{padding:12px 4px 0;color:#796653}
+
+.summary{margin-top:15px}
+
+th,td,.row{border-color:var(--rule)}
+
+td:last-child{color:#5e3a1b}
+
+.muted,.save,small{color:#74604f}
+
+footer .save{margin-right:15px}
+
+dialog{background:#fffcf8;color:var(--ink);border-radius:14px}
+
+dialog::backdrop{background:#23140677}
+
+#preview{background:#f5ede3}
+
+.scope{border-color:var(--rule)}
+
+@media(max-width:1150px){.tools{gap:6px}.plain,#bulk,#clearMonth{font-size:14px}.legend button{padding:6px 9px}.person{padding:5px 8px}}
+
+@media(max-width:970px){.legend{width:100%;justify-content:flex-end}.legend .muted{display:inline}.tools{justify-content:flex-start}.legend button{flex:1}.event{padding:2px 4px;gap:4px;font-size:13px}}
+
+@media(max-width:650px){
+header{background-position:54% 46%;background-image:linear-gradient(90deg,#1c0c05c9,rgba(28,12,5,.44) 41%,transparent 72%),url("../../baris.jpg")}
+header>div{min-height:98px;display:flex;flex-flow:column nowrap;align-items:flex-start;justify-content:center;gap:7px;padding:14px 2%}
+.logo{font-size:clamp(32px,9vw,38px);white-space:nowrap}
+header strong{border:0;font-size:14px;line-height:1.25;letter-spacing:.035em;padding:0;margin:0 0 0 2px;white-space:nowrap}
+.nav{margin:14px 0 8px}.nav h1{font-size:24px;margin:0 auto 0 0}.nav button{padding:6px 9px}
+.nav input{width:100px}.nav .right{gap:6px}
+.tools{gap:5px;padding:2px 0 10px}.people{gap:5px}.person{flex:1;padding:5px;gap:4px}
+.tools .plain,#bulk,#clearMonth{font-size:13px;gap:3px;padding:3px}
+.legend .muted{display:none}.legend{gap:5px}
+.event{font-size:11px;padding:1px;gap:1px;min-height:18px}.num{font-size:12px}
+#hint{font-size:12px;padding:10px 2px 0}
+}
+
+@media(max-width:380px){.event svg{width:8px;height:8px}.nav h1{font-size:21px}}
+
+.tools:has(.person.on)+#grid{margin-top:0}
+
+.panel:not(.summary):has(.person.on){display:flex;flex-direction:column}
+
+.panel:has(.person.on) .tools{order:-2}
+
+.panel:has(.person.on) #hint{order:-1;color:#693c18;padding:0 5px 10px}
+
+.sumHead,.files{display:flex;align-items:center;gap:8px}
+
+.sumHead{padding:14px 18px;flex-wrap:wrap}
+
+.summary .sumHead h2{padding:0}
+
+#upload,#excel{background:#fffaf3;color:#442914;border:1px solid #d6c5b5;padding:9px 14px;font-size:14px;box-shadow:none;margin:0}
+
+#excel{background:#452614;color:#fffaf3;border-color:#452614}
+
+#report{background:#faf3ea;border-radius:10px;padding:12px;line-height:1.85;overflow-wrap:anywhere}
+
+#report p{margin:0}
+
+@media(max-width:650px){.sumHead{padding:14px 12px}.files{width:100%}#upload,#excel{padding:7px 4px;font-size:13px;flex:1}}
+
+#png{background:#fffaf3;color:#442914;border:1px solid #d6c5b5;padding:9px 14px;font-size:14px}
+
+#png:disabled{opacity:.55;cursor:wait}
+
+@media(max-width:850px){.files{width:100%}.files button{flex:1}}
+
+@media(max-width:650px){.files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#png{grid-column:1/-1;font-size:13px;padding:7px 4px}}
+
+
+.offSelect{font:inherit;font-size:15px;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:8px;min-width:100px;margin-right:8px}
+.offCount{white-space:nowrap;font-variant-numeric:tabular-nums}
+.offMax{color:#776454;font-size:.9em}
+.offOver{color:#bb2525;font-weight:800}
+
+.assignTabs{display:flex;padding:4px;background:#eee6dd;border-radius:10px;margin:16px 0;gap:4px}
+.assignTabs button{flex:1;background:none;border:none;font-weight:600}
+.assignTabs [aria-pressed=true]{background:#fffdf9;box-shadow:0 1px 4px #40271822}
+#forecast th,#forecast td{padding:9px 4px;text-align:center;overflow-wrap:anywhere}
+#forecast{table-layout:fixed;width:100%}
+#forecast th:first-child{width:30%}
+#randomApply:disabled{opacity:.5}
+
+#grid .day.other{cursor:default;box-shadow:none;background:#faf7f2}
+#grid .other .event{opacity:.68}
+#grid .other>*{pointer-events:none}
+
+@media(max-width:650px){
+ .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .tools .people,.tools .legend{grid-column:1/-1;width:100%}
+ .tools #manage,.tools #bulk,.tools #clearMonth{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:34px;margin:0;padding:5px 1px;white-space:nowrap;font-size:13px}
+ .tools .plain svg{display:block;width:16px;height:16px;flex:0 0 16px}
+}
+
+.offExact{color:#255caa;font-weight:800}

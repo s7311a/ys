@@ -1,0 +1,66 @@
+
+/* Winter seasonal theme. Disable the winter stylesheet to restore the default theme. */
+:root{--ink:#263e35;--rule:#dcded3;--paper:#fffdf8}
+body{background:linear-gradient(180deg,#e5eee7 0,#f7f3eb 370px,#faf8f4 100%);color:var(--ink)}
+header{position:relative;isolation:isolate;overflow:hidden;border-bottom:4px solid #d8b374;background-color:#164638;background-image:radial-gradient(circle at 10% 20%,#fff6e9b0 0 1px,transparent 2px),radial-gradient(circle at 68% 60%,#fff6e980 0 1.5px,transparent 2.5px),radial-gradient(circle at 93% 18%,#fff6e980 0 2px,transparent 3px),linear-gradient(112deg,#123f32 0%,#205544 52%,#793733 85%,#862d36 100%);background-size:83px 79px,113px 91px,139px 113px,100% 100%;background-position:0 0,0 0,0 0,center;color:#fffbf0}
+header>div{position:relative;z-index:1}
+header::after{content:"✧  ❄  ✦";position:absolute;right:4%;top:50%;transform:translateY(-50%);color:#f2d9a6;font-size:clamp(30px,5vw,82px);letter-spacing:.12em;opacity:.65;pointer-events:none;white-space:nowrap}
+.logo{color:#fff8e4;text-shadow:0 2px 15px #0a221b55}header strong{color:#fff9ed;border-color:#dfc38b80;text-shadow:none}
+.nav h1{color:#234b38}.nav #now{color:#8b2634;border-color:#caa9a7;background:#fff6f4}
+button,input,#bulkStaff,.offSelect{border-color:var(--rule)}
+.plain,#bulk,#clearMonth{color:#28513d}#clearMonth{color:#9d303b}
+.person{background:#edf3ed;border-color:#d5e2d8}.person svg{color:#507464}
+#upload,#png{background:#fffdf8;color:#28513d;border-color:#b9cbbd}#excel,.primary,#saveCounts{background:#8b303c;color:#fffaf0;border-color:#8b303c}
+#grid,.summary{border-color:#c4d0c3;box-shadow:0 6px 22px #1d432a0b}
+.week,thead{background:#e6efe6;color:#29503c}
+.day,.day.other,.day.today{background:#fffdfa;border-color:var(--rule)}#grid .day.other{background:#f0f2ed}.other .num{color:#79857b}
+#grid .day.today{background:#ebf5ec}#grid .day.today:not(.public-holiday) .num{background:#286044;color:#fffdf8}.today:after{color:#286044}
+.day:hover,.day.over,.found{background:#f3f8ee;box-shadow:inset 0 0 0 2px #8ca68d}
+#grid>*:nth-child(7n+1){color:#af2c20}#grid>*:nth-child(7n){color:#365188}
+.s0{background:#fff0cd;color:#764708}.s0 svg{color:#af730d}
+.s1{background:#f8dde0;color:#922f3c}.s1 svg{color:#a63b49}
+.s2{background:#e0eee1;color:#275c3c}.s2 svg{color:#398253}
+/* Keep pinned events, holiday dates and summary status colors as in the original. */
+.summary .sumHead{background:#fffdf8}td:last-child{color:#28513d}.offMax{color:#776454}
+.muted,.save,small,#hint{color:#65776a}dialog{background:#fffdf8}dialog::backdrop{background:#122c2280}#preview,#report,.assignTabs{background:#eaf1e8}
+.customCheck input{accent-color:#286044}.tools .legend{border-top-color:#cfdcd0}
+@media(max-width:650px){header::after{right:4%;font-size:clamp(23px,7vw,36px);letter-spacing:0;opacity:.55}.logo{max-width:70%}}
+/* Illustrated Christmas banner and non-interactive snowfall. Still part of the winter theme. */
+header{background-color:#0a2d20;background-image:linear-gradient(90deg,#0a2d20 0%,#0a2d20 max(0px,calc(100% - clamp(654px,57vw,870px) + 10px)),transparent max(20%,calc(100% - clamp(425px,37vw,565px)))),url("../../christmas-banner.png");background-repeat:no-repeat;background-size:100% 100%,auto 100%;background-position:center,right center;border-bottom:4px solid #d7b268}
+header>div{min-height:clamp(218px,19vw,290px)}
+header::after{content:"";inset:0;transform:none;z-index:0;background-image:radial-gradient(circle,#fff9e9 0 1.4px,transparent 2.5px),radial-gradient(circle,#fff9e9a8 0 1px,transparent 2px),radial-gradient(circle,#fff 0 2px,transparent 3px);background-size:113px 97px,167px 131px,233px 173px;background-position:0 0,50px 13px,80px 50px;opacity:.35;animation:christmasSnow 24s linear infinite}
+@keyframes christmasSnow{to{background-position:113px 194px,217px 275px,313px 396px}}
+@media(prefers-reduced-motion:reduce){header::after{animation:none}}
+#grid,.summary{border-color:#c9c5a9}.summary .sumHead{border-top:3px solid #d7b268}
+@media(max-width:850px){header{background-image:linear-gradient(180deg,#0a2d20 0%,#0a2d20 22%,#0a2d2080 36%,transparent 47%),url("../../christmas-banner.png");background-size:100% 100%,auto 77%;background-position:center,right bottom}header>div{display:flex;flex-flow:column nowrap;align-items:flex-start;justify-content:flex-start;min-height:230px;gap:5px;padding:12px 2%}.logo{font-size:clamp(32px,6vw,46px);max-width:none}header strong{border:0;font-size:14px;padding:0;margin:0 0 0 2px;line-height:1.25}header::after{opacity:.25}}
+@media(max-width:350px){header>div{min-height:215px}}
+/* Storybook details outside the header: all decorative layers are click-through. */
+body{background-image:radial-gradient(circle,#fff 0 2px,transparent 3px),radial-gradient(circle,#d4dfd2 0 1.5px,transparent 2.5px),radial-gradient(circle,#ead8b4 0 1px,transparent 2px),linear-gradient(180deg,#e5eee7 0,#fffaf0 440px,#f7f3eb 100%);background-size:76px 83px,131px 113px,189px 161px,100% 100%;background-position:0 0,31px 52px,84px 20px,center}
+body::after{content:"";position:fixed;inset:0;z-index:3;pointer-events:none;background-image:radial-gradient(circle,#e2eee7 0 1.5px,transparent 2.5px),radial-gradient(circle,#d6bd8d 0 1px,transparent 2px);background-size:173px 163px,233px 211px;opacity:.32;animation:storybookSnow 36s linear infinite}
+@keyframes storybookSnow{to{background-position:173px 326px,233px 422px}}
+@media(prefers-reduced-motion:reduce){body::after{animation:none}}
+.nav h1::after{content:" ✧";color:#bf9448;display:inline-block;font-size:.7em;vertical-align:middle;margin-inline-start:4px;text-shadow:0 0 8px #e9c77380}
+#grid,.summary{box-shadow:0 0 0 2px #fbf7e9,0 0 0 3px #d9c697,0 6px 18px #31513d10}
+#grid .week{background:linear-gradient(180deg,#eaf2e2,#dce9da);box-shadow:inset 0 3px 0 #c9aa6a}
+#grid .day:not(.other):not(.today):nth-child(7n+1){background-color:#fff8f4}
+#grid .day:not(.other):not(.today):nth-child(7n){background-color:#f8fbf4}
+#grid .day.other:not(:has(.event))::after{content:"❄";position:absolute;bottom:10px;right:11px;font-size:27px;line-height:1;opacity:.4;pointer-events:none;color:#a9bdb1}
+#grid .day.other:not(:has(.event)):nth-child(4n+1)::after{content:"🎄"}
+#grid .day.other:not(:has(.event)):nth-child(4n+2)::after{content:"⛄"}
+#grid .day.other:not(:has(.event)):nth-child(4n+3)::after{content:"🎁"}
+#grid .day:not(.other):is([data-key$="-12-24"],[data-key$="-12-25"]){background-image:linear-gradient(135deg,#fffdf8,#fbefe2)}
+#grid .day:not(.other):is([data-key$="-12-24"],[data-key$="-12-25"])::before{content:"🎁";position:absolute;right:10px;top:9px;font-size:17px;line-height:1;pointer-events:none}
+#grid .day:not(.other)[data-key$="-12-25"]::before{content:"🎄"}
+.summary .sumHead{background-image:radial-gradient(circle at 85% 26%,#d7c59888 0 1px,transparent 2px),radial-gradient(circle at 52% 70%,#b6ccb8aa 0 1px,transparent 2px),linear-gradient(90deg,#fffdf8,#f3f7eb,#fffdf8);background-size:40px 37px,61px 44px,100% 100%}
+.summary .sumHead h2::after{content:" ✦";color:#bd954b;font-size:.85em;margin-left:4px}
+footer::after{content:"🎄  ✧  ⛄  ✧  🎁";display:block;text-align:center;margin:18px auto 4px;font-size:20px;letter-spacing:4px;color:#b7904c;opacity:.82;pointer-events:none}
+@media(hover:hover){.tools button{transition:transform .16s,box-shadow .16s}.tools button:hover{transform:translateY(-1px);box-shadow:0 3px 9px #a48b5526}}
+@media(max-width:650px){.nav h1::after{font-size:.58em;margin-inline-start:1px}#grid .day.other:not(:has(.event))::after{font-size:18px;right:4px;bottom:6px}#grid .day:not(.other):is([data-key$="-12-24"],[data-key$="-12-25"])::before{font-size:12px;right:5px;top:6px}.summary .sumHead h2::after{font-size:.72em;margin-left:1px}footer::after{font-size:16px;letter-spacing:2px}}
+@media(max-width:350px){.nav h1::after,.summary .sumHead h2::after{display:none}#grid .day:not(.other):is([data-key$="-12-24"],[data-key$="-12-25"])::before{right:2px;font-size:10px}}
+/* A compact antique fable-book winter landscape. Previous seasonal banner remains in Git for optional restoration. */
+header{background-color:#465135;background-image:linear-gradient(90deg,#465135 0%,#465135 max(0px,calc(100% - clamp(638px,62.7vw,1055px) + 10px)),transparent max(24%,calc(100% - clamp(460px,45vw,770px)))),url("../../christmas-fable.png");background-repeat:no-repeat;background-size:100% 100%,auto 190%;background-position:center,right 60%;border-bottom:3px solid #c4a46a;color:#fff9e9}
+header>div{min-height:clamp(112px,11vw,185px)}.logo{color:#fff9e9;text-shadow:0 2px 8px #2d3522a0}header strong{color:#fff7e4;border-color:#e7d4ad80}
+header::after{opacity:.16}
+@media(max-width:850px){header{background-image:linear-gradient(90deg,#465135 0%,#465135 max(24%,calc(100% - 504px)),#46513566 max(43%,calc(100% - 390px)),transparent max(65%,calc(100% - 278px))),url("../../christmas-fable.png");background-size:100% 100%,auto 153%;background-position:center,right 61%}header>div{min-height:112px;justify-content:center;gap:5px;padding:10px 2%}.logo{font-size:clamp(30px,8vw,38px)}header::after{opacity:.12}}
+@media(max-width:350px){header>div{min-height:104px}.logo{font-size:30px}}
+

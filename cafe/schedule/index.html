@@ -330,7 +330,7 @@ function syncCalendar(){
   const next=raw===null?freshDB():JSON.parse(raw);
   if(!next||!Array.isArray(next.staff)||!next.days)throw Error('Invalid calendar');
   db=next;loadedRaw=raw;failed=false;chosen=null;
-  if(raw===null){customCache.clear();customFailed=false;initDecember();migrateCustomCounts()}
+  if(raw===null){customCache.clear();customFailed=false;migrateCustomCounts()}
   return true
  }catch{failed=true;return false}
 }
@@ -360,36 +360,6 @@ function workCount(p,count){
 }
 function workCell(name,count){return '<td class="offCount">'+workCount(db.staff.find(p=>p.name===name),count)+'</td>'}
 function stats(){return db.staff.map(p=>{let a=[0,0,0];for(let n=1;n<=last();n++){let v=db.days[day(n)]?.[p.id];if(v!=null)a[v]++}return [p.name,...a,a[0]+a[1],p.removed]}).filter(r=>!r[5]||r[4]+r[3])}
-// December seed and independent, month-scoped summary overrides.
-const initialMonth='2026-12',initialNames=['예슬','영현','희주'],initialCounts=[[2,16,13],[17,6,8],[12,9,10]];
-const initialShifts=["120","102","201","210","102","102","210","120","201","201","210","210","102","102","201","120","102","102","120","021","201","102","120","120","120","201","102","120","210","210","102"],initialPins={"1":[2],"4":[0,2],"5":[2],"8":[0],"9":[2],"13":[2],"19":[2],"20":[2],"23":[2],"24":[2],"26":[2],"29":[0],"30":[0],"31":[2]};
-function initDecember(){
- if(failed)return;let changed=false;
- db.seededMonths??={};
- if(!db.seededMonths[initialMonth]){
-  const exists=Object.entries(db.days).some(([k,v])=>k.startsWith(initialMonth+'-')&&Object.values(v||{}).some(t=>Number.isInteger(t)&&t>=0&&t<=2));
-  if(!exists){
-   const people=initialNames.map(name=>{let p=db.staff.find(p=>p.name===name);if(!p){p={name,id:db.seq++};db.staff.push(p)}return p});
-   initialShifts.forEach((order,i)=>{const k=initialMonth+'-'+pad(i+1);db.days[k]={};if(db.pins)delete db.pins[k];[...order].forEach((person,t)=>{const p=people[Number(person)];db.days[k][p.id]=t;if(initialPins[i+1]?.includes(t))setPin(db,k,p.id,true)})});
-  }
-  db.seededMonths[initialMonth]=true;changed=true;
- }
- db.customCounts??={};
- if(!Object.hasOwn(db.customCounts,initialMonth)){
-  const values={};for(const p of db.staff){let i=initialNames.indexOf(p.name);if(i>=0)values[p.id]=[...initialCounts[i]]}
-  db.customCounts[initialMonth]={enabled:true,values};changed=true;
- }
- if(!db.dec2026DefaultCountsV2){
-  const config=db.customCounts[initialMonth],oldCounts=[[1,16,13],[18,6,8],[12,9,10]];
-  const staff=initialNames.map(name=>db.staff.find(p=>p.name===name));
-  if(config?.enabled&&staff.every((p,i)=>p&&JSON.stringify(config.values?.[p.id])===JSON.stringify(oldCounts[i]))){
-   staff.forEach((p,i)=>{config.values[p.id]=[...initialCounts[i]]});
-  }
-  db.dec2026DefaultCountsV2=true;changed=true;
- }
- if(changed)try{if(!persistCalendar(db))syncCalendar();else failed=false}catch{failed=true}
-}
-initDecember();
 // Month-specific custom settings are independent of calendar writes, including
 // writes from an older cached page. Migrate all existing settings exactly once.
 function migrateCustomCounts(){

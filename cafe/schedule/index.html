@@ -83,7 +83,7 @@ body.busy:not(.initializing) #cloudState:not(:empty){animation:statusAppear .01s
 <div class="tools"><div class="people" id="people"></div><div class="manageActions" role="group" aria-label="근무 관리"><button class="plain" id="manage">직원 관리</button><button class="plain" id="bulk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/></svg>근무 배정</button><button class="plain" id="clearMonth"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>근무 삭제</button></div><div class="files" role="group" aria-label="일정표 파일 관리"><button id="png"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="2"/><path d="m4 19 6-6 3 3 4-5 4 5"/></svg>이미지 다운로드</button><button id="upload"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 16V3m-5 5 5-5 5 5"/></svg>엑셀 업로드</button><input type="file" hidden id="xlsx" accept=".xlsx"><button id="excel">엑셀 다운로드</button></div><div class="legend" id="legend"></div></div>
 <div id="grid"></div><p class="muted" id="hint"></p></section>
 <section class="panel summary"><div class="sumHead"><h2 id="totals"></h2><label class="customCheck"><input type="checkbox" id="customCounts">커스텀</label><button type="button" id="saveCounts" hidden>저장</button></div><table><thead><tr><th>직원</th><th>오픈</th><th>마감</th><th>휴무</th><th>총 근무일</th></tr></thead><tbody id="counts"></tbody></table></section>
-<footer class="muted"><span id="saved" class="save"></span><span id="note"></span></footer></div></main>
+<footer class="muted"><span id="note"></span></footer></div></main>
 <dialog id="modal" aria-labelledby="title"></dialog>
 <script>
 const $=id=>document.getElementById(id),types=['오픈','마감','휴무'],week=[...'일월화수목금토'],
@@ -286,7 +286,6 @@ function loadHolidays(){
 }
 function render(){
 $('month').textContent=title();$('date').value=focus;
-$('saved').innerHTML=icon(8)+' DB 연결';
 $('note').hidden=!!profile;$('note').textContent=profile?'':'일정을 편집하려면 로그인하세요.';
 const peopleScroll=$('people').scrollLeft;
 $('people').innerHTML=active().map(p=>'<button draggable="true" class="person '+(chosen===p.id?'on':'')+'" data-id="'+p.id+'" aria-pressed="'+(chosen===p.id)+'">'+icon(6)+esc(p.name)+'</button>').join('');

@@ -287,7 +287,7 @@ function loadHolidays(){
 function render(){
 $('month').textContent=title();$('date').value=focus;
 $('saved').innerHTML=icon(8)+' DB 연결';
-$('note').textContent=profile?'변경한 일정은 모든 기기에 공유됩니다.':'일정을 편집하려면 로그인하세요.';
+$('note').hidden=!!profile;$('note').textContent=profile?'':'일정을 편집하려면 로그인하세요.';
 const peopleScroll=$('people').scrollLeft;
 $('people').innerHTML=active().map(p=>'<button draggable="true" class="person '+(chosen===p.id?'on':'')+'" data-id="'+p.id+'" aria-pressed="'+(chosen===p.id)+'">'+icon(6)+esc(p.name)+'</button>').join('');
 $('legend').innerHTML='<span class="muted">근무 유형</span>'+types.map((s,i)=>'<button data-type="'+i+'" aria-pressed="'+(shift===i)+'" class="s'+i+(shift===i?' on':'')+'">'+icon(i)+s+'</button>').join('');

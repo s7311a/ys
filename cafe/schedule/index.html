@@ -682,6 +682,7 @@ offset+=30+name.length+data.length}
 let n=Object.keys(files).length;
 return new Blob([...parts,...central,bytes([0x06054b50,4],[0,4],[n,2],[n,2],[central.reduce((a,b)=>a+b.length,0),4],[offset,4],[0,2])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
 }
+// Excel exports always use the basic light palette, independently of browser theme.
 function workbook(){
 const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships',mime='application/vnd.openxmlformats-officedocument.spreadsheetml.',xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 const links=arr=>xml+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+arr.map(([type,path],i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/'+type+'" Target="'+path+'"/>').join('')+'</Relationships>';
@@ -930,7 +931,8 @@ $('xlsx').onchange=async e=>{
 async function winterCalendarPNG(){
  const width=1456,margin=28,cw=200,headerH=146,top=204;
  const snapshotMonth=month,snapshotTitle=title(),firstDay=first(),lastDay=last();
- const colors=[['#fff0cd','#764708'],['#f8dde0','#922f3c'],['#e0eee1','#275c3c']],pinColors=['#d9effb','#245471'];
+ const dark=document.documentElement.classList.contains('night');
+ const colors=dark?[['#493c26','#ffda92'],['#4b303a','#ffc1ce'],['#254737','#aee6c6']]:[['#fff0cd','#764708'],['#f8dde0','#922f3c'],['#e0eee1','#275c3c']],pinColors=dark?['#253f54','#c5e6ff']:['#d9effb','#245471'];
  const slots=Array.from({length:Math.ceil((firstDay+lastDay)/7)*7},(_,i)=>{
   const n=i-firstDay+1;if(n<1||n>lastDay)return null;
   const k=day(n);return {n,holiday:!!holidayName(k),items:entries(k).map(([p,t])=>({name:p.name,t,lock:pinned(k,p.id)}))}
@@ -958,8 +960,8 @@ async function winterCalendarPNG(){
  // Same-origin banner, captured at the start; schedule data is already snapshotted.
  let banner=null;
  try{const match=getComputedStyle(document.querySelector('header')).backgroundImage.match(/url("([^"]+)")/);const src=new URL(match?.[1]||'christmas-fable.png',document.baseURI);if(src.origin===location.origin){const img=new Image();img.src=src.href;await img.decode();banner=img}}catch{}
- rect(0,0,width,height,'#faf7ed');
- for(let i=0;i<150;i++)dot((i*97+23)%width,(i*53+19)%height,1+(i%3)*.35,i%2?'#e4d7b8':'#e4ece0');
+ rect(0,0,width,height,(dark?'#1b2620':'#faf7ed'));
+ for(let i=0;i<150;i++)dot((i*97+23)%width,(i*53+19)%height,1+(i%3)*.35,i%2?(dark?'#405044':'#e4d7b8'):(dark?'#34473d':'#e4ece0'));
  rect(0,0,width,headerH,'#465135');
  if(banner){
   const dh=headerH*1.9,dw=dh*banner.naturalWidth/banner.naturalHeight,x=width-dw,y=(headerH-dh)*.6;
@@ -968,15 +970,15 @@ async function winterCalendarPNG(){
  }
  ctx.fillStyle='#fff9e9';ctx.font='54px Georgia, serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('Baris Lab',margin+6,51,490);
  label(snapshotTitle+' 근무 일정표',margin+8,105,25,'#fff7e4','left',650,510);rect(0,headerH,width,3,'#c4a46a');
- const ink='#263e35',line='#dcded3',dateColor=i=>i===0?'#af2c20':i===6?'#365188':ink;
- rect(margin-3,top-45,cw*7+6,height-top-margin+48,'#d3bc86',7);
+ const ink=(dark?'#ebf0e6':'#263e35'),line=(dark?'#516459':'#dcded3'),dateColor=i=>i===0?(dark?'#ffa399':'#af2c20'):i===6?(dark?'#9ccaff':'#365188'):ink;
+ rect(margin-3,top-45,cw*7+6,height-top-margin+48,(dark?'#927d54':'#d3bc86'),7);
  rect(margin-1,top-43,cw*7+2,height-top-margin+44,line);
- for(let c=0;c<7;c++){rect(margin+c*cw,top-42,cw,42,'#e6efe6');rect(margin+c*cw,top-42,cw,2,'#c9aa6a');label(week[c],margin+(c+.5)*cw,top-21,19,dateColor(c),'center',700)}
+ for(let c=0;c<7;c++){rect(margin+c*cw,top-42,cw,42,(dark?'#293a31':'#e6efe6'));rect(margin+c*cw,top-42,cw,2,'#c9aa6a');label(week[c],margin+(c+.5)*cw,top-21,19,dateColor(c),'center',700)}
  let y=top;
  heights.forEach((h,r)=>{
   for(let c=0;c<7;c++){
    const x=margin+c*cw,s=slots[r*7+c],special=s&&snapshotMonth.endsWith('-12')&&(s.n===24||s.n===25);
-   rect(x,y+1,cw-1,h-1,s?(special?'#fbefe2':c===0?'#fff8f4':c===6?'#f8fbf4':'#fffdfa'):'#f0f2ed');
+   rect(x,y+1,cw-1,h-1,s?(special?(dark?'#3c3130':'#fbefe2'):c===0?(dark?'#302c2a':'#fff8f4'):c===6?(dark?'#202f31':'#f8fbf4'):(dark?'#222e28':'#fffdfa')):(dark?'#1a241f':'#f0f2ed'));
    if(!s){ornament(x+cw-25,y+h-24,['snow','tree','snowman','gift'][(r*7+c)%4],25,.45);continue}
    label(String(s.n),x+14,y+22,21,s.holiday?dateColor(0):dateColor(c),'left',700);
    if(special)ornament(x+cw-22,y+22,s.n===24?'gift':'tree',22);
@@ -991,7 +993,8 @@ async function winterCalendarPNG(){
 function calendarPNG(){
  if(document.getElementById("winter-theme") && !document.getElementById("winter-theme").disabled)return winterCalendarPNG();
  const width=1456,margin=28,cw=200,top=150;
- const colors=[['#ffedc8','#704105'],['#f6d9c8','#71351c'],['#e7edcf','#3b501a']],pinColors=['#d9effb','#245471'];
+ const dark=document.documentElement.classList.contains('night');
+ const colors=dark?[['#493c26','#ffda92'],['#4b303a','#ffc1ce'],['#254737','#aee6c6']]:[['#ffedc8','#704105'],['#f6d9c8','#71351c'],['#e7edcf','#3b501a']],pinColors=dark?['#253f54','#c5e6ff']:['#d9effb','#245471'];
  const slots=Array.from({length:Math.ceil((first()+last())/7)*7},(_,i)=>{
    const n=i-first()+1;
    return n<1||n>last()?null:{n,items:entries(day(n))}
@@ -1014,21 +1017,21 @@ function calendarPNG(){
    ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=color;
    ctx.fillText(str,x,y,max)
  }
- const ink='#382217',line='#d9cdbf',dateColor=i=>i===0?'#ae3829':i===6?'#355f99':ink;
- rect(0,0,width,height,'#fbf7ef');
- rect(0,0,width,94,'#392216');
+ const ink=(dark?'#ebf0e6':'#382217'),line=(dark?'#516459':'#d9cdbf'),dateColor=i=>i===0?(dark?'#ffa399':'#ae3829'):i===6?(dark?'#9ccaff':'#355f99'):ink;
+ rect(0,0,width,height,(dark?'#1b2620':'#fbf7ef'));
+ rect(0,0,width,94,(dark?'#233129':'#392216'));
  ctx.font='44px Georgia, serif';ctx.textBaseline='middle';ctx.fillStyle='#fff9ec';ctx.fillText('Baris Lab',margin+4,48);
  label(title()+' 근무 일정표',width-margin-6,47,30,'#fffaef','right',650,630);
  rect(margin-1,top-43,cw*7+2,height-top-margin+44,line);
  for(let c=0;c<7;c++){
-   rect(margin+c*cw,top-42,cw,42,'#f0e7db');
+   rect(margin+c*cw,top-42,cw,42,(dark?'#293a31':'#f0e7db'));
    label(week[c],margin+(c+.5)*cw,top-21,19,dateColor(c),'center',700)
  }
  let y=top;
  heights.forEach((h,r)=>{
    for(let c=0;c<7;c++){
      const x=margin+c*cw,s=slots[r*7+c];
-     rect(x,y+1,cw-1,h-1,s?'#fffefa':'#f4efe8');
+     rect(x,y+1,cw-1,h-1,s?(dark?'#222e28':'#fffefa'):(dark?'#1a241f':'#f4efe8'));
      if(!s)continue;
      label(String(s.n),x+14,y+22,21,holidayName(day(s.n))?dateColor(0):dateColor(c),'left',700);
      s.items.forEach(([person,t],j)=>{

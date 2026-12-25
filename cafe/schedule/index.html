@@ -89,6 +89,20 @@ html.night body :is(dialog,.summary,.sumHead,.nav,.tools,.who,.drawerTop,.change
 </style><style>
 html body>header #brand{min-height:0!important;height:100%!important;display:flex;align-items:center}html body>header{background-position:center,right 52%;background-size:100% 100%,auto max(235px,190%);background-repeat:no-repeat}html.night{--edge:#516459}html.night #historyGrid .logRow :is(time,time small),html.night #historyGrid .logRow span:before,html.night #historyGrid .logRow span:after,html.night #logForm input::placeholder{color:#b7c9be!important}html.night #grid .day.today .num{color:white!important;background:#466d51!important}html.night #grid .day.today.public-holiday .num{background:#9c3e3e!important}html.night .summary,html.night #grid,html.night #viewTabs{border-color:var(--edge)!important;box-shadow:none!important}html.night #grid .week{color:var(--ink)}html.night #grid .week:first-child{color:#ffa399}html.night #grid .week:nth-child(7){color:#9ccaff}html.night #grid .day.other{opacity:.75}html.night #grid .day.other .num{color:#bac6bd!important}html.night .summary .sumHead{border:0}body #scheduleView .tools{scroll-margin-top:10px}#grid .day{scroll-margin-top:124px}
 @media(max-width:760px){html body>header{background-size:100% 100%,auto 170%}#grid .day{scroll-margin-top:164px}body #scheduleView .nav button,body #scheduleView .tools summary{min-height:44px}body #scheduleView .tools .manageActions :is(#clearMonth,#bulk){font-size:12px}}
+</style><style>
+/* Dialog surfaces share geometry, emphasis and keyboard states. */
+html{--pop-bg:#fffefa;--pop-soft:#f3f5ef;--pop-line:#e2e7dc;--pop-text:#24362c;--pop-sub:#5a695f;--pop-good:#37573f;--pop-danger:#af3935;--pop-warn:#fff0ed;--pop-active:#e5efe2;--pop-pad:24px}
+html.night{--pop-bg:#202c26;--pop-soft:#2b3931;--pop-line:#43564b;--pop-text:#f2f6ef;--pop-sub:#bdcec2;--pop-good:#466a4e;--pop-danger:#ffaaa3;--pop-warn:#4b302d;--pop-active:#384e40}
+html body dialog:is(#modal,#picker,#changesPanel,.decision){background:var(--pop-bg)!important;color:var(--pop-text)!important;border:1px solid var(--pop-line)!important;padding:0 var(--pop-pad) var(--pop-pad);box-sizing:border-box;box-shadow:0 22px 75px #091b1836,0 3px 10px #091b1810;font-size:14px;line-height:1.55;letter-spacing:-.02em;overscroll-behavior:contain;overflow:auto;scroll-padding:82px 0;word-break:keep-all;overflow-wrap:anywhere}
+html body dialog:is(#modal,#picker,.decision){width:min(528px,calc(100vw - 32px));max-width:none;max-height:90dvh;border-radius:20px}html body #modal:has(#loginForm),html body dialog.decision{width:min(420px,calc(100vw - 32px))}html body #picker{width:min(370px,calc(100vw - 32px))}html body #changesPanel{border-radius:20px 0 0 20px}
+html body dialog::backdrop{background:rgba(14,28,23,.47);backdrop-filter:blur(4px)}body:has(dialog[open]){overflow:hidden}body:has(.decision[open]) #modal::backdrop{backdrop-filter:none;background:#10261c24}
+html body dialog .popupHead{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:6px;position:sticky;top:0;z-index:4;margin:0 calc(-1 * var(--pop-pad)) 18px;padding:15px var(--pop-pad);background:var(--pop-bg);border-bottom:1px solid var(--pop-line)}html body dialog .popupHead .popupTitle{display:flex;align-items:center;gap:11px;font-size:19px;line-height:1.3;margin:0;font-weight:700;letter-spacing:-.04em;color:var(--pop-text)!important}
+html body dialog .popupTitle svg,html body dialog .popupHead button svg{box-sizing:content-box;width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}html body dialog .popupTitle svg{background:var(--pop-active);padding:9px;border-radius:12px;color:var(--pop-text)}html body dialog[data-kind=danger] .popupTitle svg{background:var(--pop-warn);color:var(--pop-danger)}html body dialog .popupHead button:is(#close,button){display:grid;place-items:center;min-width:40px;width:40px;min-height:40px;height:40px;padding:0;margin:0 -5px 0 auto;border:none!important;box-shadow:none;background:transparent!important;color:var(--pop-sub)!important;border-radius:50%}html body dialog .popupHead button:is(#close,button):hover{background:var(--pop-soft)!important}
+html body dialog:is(#modal,#picker,#changesPanel,.decision) p{margin:12px 0;line-height:1.65}html body dialog:is(#modal,#picker,#changesPanel,.decision) p:empty{display:none}html body dialog:is(#modal,#changesPanel) .muted{color:var(--pop-sub)!important;font-size:13px}html body dialog.decision p{font-size:15px;white-space:pre-line}html body dialog:is(#modal,#picker,#changesPanel,.decision) button{min-height:42px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;box-shadow:none}html body dialog:is(#modal,#picker,#changesPanel,.decision) button:disabled{cursor:default;opacity:.5}
+html body dialog:is(#modal,.decision) .actions{position:sticky;bottom:calc(-1 * var(--pop-pad));z-index:3;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:15px var(--pop-pad);margin:20px calc(-1 * var(--pop-pad)) calc(-1 * var(--pop-pad));background:var(--pop-bg)!important;border-top:1px solid var(--pop-line)}html body dialog:is(#modal,.decision) .actions button{min-width:85px;padding:0 18px;border:1px solid var(--pop-line);color:var(--pop-text);background:var(--pop-bg)}html body dialog:is(#modal,.decision,#picker) button:is(.primary,#done),html body #modal #loginForm button.primary{background:var(--pop-good)!important;color:white!important;border-color:transparent!important}html body dialog:is(#modal,.decision) button:is(.destructive,#clearSubmit){background:#ad3835!important;color:white!important;border-color:transparent!important}html body #modal button[data-remove]{font-size:13px;min-height:38px;background:var(--pop-warn)!important;color:var(--pop-danger)!important;border:0;padding:0 14px}html body dialog button:not(:disabled):hover{filter:brightness(.96)}html body dialog button:focus-visible{outline-offset:1px}
+html body #modal :is(.row,.scope){border:1px solid var(--pop-line);border-radius:12px;margin:8px 0;padding:11px 13px;background:var(--pop-bg);align-items:center;gap:10px}html body #modal .row strong{font-size:15px;color:var(--pop-text)!important}html body #modal .row:has(input[data-lock]:checked),html body #modal .scope:has(input:checked){border-color:var(--ring);background:var(--pop-soft)}html body #modal .row .offSelect{margin-left:auto;width:122px;max-width:42%}html body #modal #add{display:flex;gap:8px;flex-wrap:nowrap;margin-top:15px}html body #modal #add input{flex:1;min-width:0}html body #modal #add button{min-width:74px}html body #modal #edit .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:10px 14px 14px}html body #modal #edit .choices{display:grid;grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;margin:0}html body #modal .pinCheck{min-height:36px;font-size:13px;gap:7px;color:var(--pop-sub)!important}html body #modal .pinCheck:has(:checked){font-weight:700;color:var(--pop-text)!important}html body #modal .pinCheck:has(#clearPins:checked){color:var(--pop-danger)!important}html body #modal #edit .choices button{width:100%;padding:0;min-width:0;border:1px solid var(--pop-line)}html body #modal :is(.choices,#bulkTypes) button[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 2px currentColor!important}html body #modal :is(.choices,#bulkTypes) button.s0{background:#fff1d2!important;color:#815416!important}html body #modal :is(.choices,#bulkTypes) button.s1{background:#fbe2e6!important;color:#953749!important}html body #modal :is(.choices,#bulkTypes) button.s2{background:#dcf0e5!important;color:#286149!important}
+html body #modal .assignTabs{display:flex;gap:4px;border-radius:12px;background:var(--pop-soft);padding:4px;margin:0 0 16px}html body #modal .assignTabs button{flex:1;border:0;background:transparent!important;box-shadow:none!important;color:var(--pop-sub)!important}html body #modal .assignTabs button[aria-pressed=true]{background:var(--pop-bg)!important;color:var(--pop-text)!important;box-shadow:0 1px 5px #102c2020!important}html body #modal #preview,html body #changesPanel #summary{background:var(--pop-soft)!important;color:var(--pop-text)!important;border-radius:12px;padding:13px 15px;margin:12px 0 0;font-size:14px}html body #modal #forecast{width:100%;font-variant-numeric:tabular-nums}html body #modal #forecast :is(td,th){border:0;border-bottom:1px solid var(--pop-line);padding:9px;text-align:center}html body #modal #forecast thead th{background:var(--pop-soft)!important;color:var(--pop-sub)!important}html body #changesPanel .logDetail{padding:15px 0;color:var(--pop-sub)!important;background:var(--pop-bg)!important}html body #changesPanel .changeLine{padding:14px;border:1px solid var(--pop-line);border-radius:12px;background:var(--pop-bg)!important}html body #changesPanel .changeLine span{border-radius:7px}html body #picker :is(#months,#search){padding-top:0}html body #modal #loginForm{gap:15px}html body #modal #loginForm button{min-height:46px;margin-top:4px}html body #modal #loginForm label{gap:7px;font-weight:600}html body #modal :is(input:not([type=checkbox],[type=radio]),select),html body #picker input{min-height:44px;border-color:var(--pop-line)!important;background:var(--pop-soft)!important;color:var(--pop-text)!important;box-sizing:border-box;max-width:100%}
+@media(max-width:760px){html{--pop-pad:16px}html body dialog:is(#modal,#picker,.decision){width:calc(100vw - 22px);max-height:92dvh;border-radius:17px}html body #modal:has(#edit){margin:auto 0 0;width:100%;border-radius:20px 20px 0 0;max-height:90dvh;padding-bottom:var(--pop-pad)}html body #changesPanel{border-radius:0}html body dialog .popupHead{padding-block:10px;margin-bottom:14px}html body dialog .popupHead .popupTitle{font-size:17px;gap:8px}html body dialog .popupTitle svg{width:17px;height:17px;padding:8px}html body dialog:is(#modal,#picker,#changesPanel,.decision) button,html body #modal .pinCheck,html body #modal button[data-remove]{min-height:44px}html body #modal #edit .row{padding:5px 10px 10px;gap:3px}html body dialog:is(#modal,.decision) .actions{padding-block:12px calc(12px + env(safe-area-inset-bottom));flex-wrap:nowrap}html body dialog:is(#modal,.decision) .actions button{flex:1;padding:0 8px;min-width:0}html body #modal .row{padding:8px;gap:6px}html body #modal :is(select,input:not([type=checkbox],[type=radio])),html body #picker input{font-size:16px}html body #modal #forecast :is(td,th){padding:7px 3px}}
 </style></head><body class="initializing">
 <header><div id="brand"><span id="menuSlot"><button id="menuOpen" aria-label="메뉴 열기" aria-controls="drawer" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button></span><span class="logo">Baris Lab</span></div>
 <nav id="accountBar" aria-label="계정 관리"><button type="button" id="loginBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m11-9h6v18h-6"/></svg>로그인</button><button type="button" id="headerLogout" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6 18q6-7 12 0"/></svg><span class="accountCopy"><b id="headerAccount"></b><small>로그아웃</small></span></button></nav></header>
@@ -152,12 +166,12 @@ for(const s of current.custom_summaries){const p=people.get(s.employee_id);if(p)
 data.seq=ids.size+1;return {data,config:{enabled:current.use_custom_summary,values}}}
 const getMonth=m=>rpc('get_month',{p_month:m+'-01'});
 async function load(k=focus){let m=k.slice(0,7),d=dateOf(m+'-01');let months=[m];for(const i of [-1,1]){let t=new Date(d);t.setMonth(d.getMonth()+i);if(t.getFullYear()>=1900&&t.getFullYear()<=9999)months.push(key(t).slice(0,7))}
-const [cur,...adj]=await Promise.all(months.map(getMonth));const {data,config}=convert(cur,adj);if(!data.staff.some(p=>!p.removed&&p.id===chosen))chosen=null;if(customDraftBases.has(m)&&customDraftBases.get(m)!==cur.version){clearCustomDraft(m);alert('일정이나 직원 정보가 변경되어 작성 중인 집계를 적용하지 않았습니다. 최신 내용을 확인해 주세요.')}db=data;base=structuredClone(data);version=cur.version;conf=config;focus=k;month=m;ready=true;controls();render()}
+const [cur,...adj]=await Promise.all(months.map(getMonth));const {data,config}=convert(cur,adj);if(!data.staff.some(p=>!p.removed&&p.id===chosen))chosen=null;if(customDraftBases.has(m)&&customDraftBases.get(m)!==cur.version){clearCustomDraft(m);informUser('일정이나 직원 정보가 변경되어 작성 중인 집계를 적용하지 않았습니다. 최신 내용을 확인해 주세요.')}db=data;base=structuredClone(data);version=cur.version;conf=config;focus=k;month=m;ready=true;controls();render()}
 async function refresh(k=focus){if(busy)return;lock(true,'불러오는 중…');try{await renew();profile=auth?await rpc('me'):null;if(!profile&&auth)setAuth(null);await load(k);lock(false)}catch(e){if(e.status===401){setAuth(null);profile=null}controls();ready=false;lock(false,'연결 실패 · 새로고침해 주세요')}}
 function syncView(){clearTimeout(reloadTimer);reloadTimer=setTimeout(()=>{if(!document.hidden&&!busy&&!modal.open&&!drawer.open&&!drag&&!swap&&!customDrafts.has(month)&&!document.activeElement?.matches('input,select'))refresh()},250)}
 window.addEventListener('focus',syncView);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncView()});setInterval(()=>{if(!busy&&!document.hidden&&auth)renew().catch(()=>{})},45000);
 function changes(before,after,m){const rows=[];for(const date of new Set([...Object.keys(before.days),...Object.keys(after.days)])){if(date.slice(0,7)!==m)continue;for(const p of after.staff){const id=p.id,t=after.days[date]?.[id],fixed=!!after.pins?.[date]?.[id],prev=before.days[date]?.[id],was=!!before.pins?.[date]?.[id];if(t!==prev||fixed!==was)rows.push({name:p.name,date,type:codes[t]??null,fixed,prev:codes[prev]??null,was})}}return rows}
-async function write(fn,k=focus){if(busy||!profile||!ready)return false;lock(true,'저장 중…');let committed=false;try{await fn();committed=true;announceSave();if(customDrafts.has(month)&&$('counts').querySelector('.customCount')&&document.activeElement?.id==='saveCounts')clearCustomDraft(month);await load(k);lock(false);notice('저장했습니다.');return true}catch(e){if(modal.open)modal.close();if(e.code==='40001'){clearCustomDraft(month);chosen=null;clean()}try{await load(focus);lock(false)}catch{ready=false;lock(false,'연결 실패 · 새로고침해 주세요')}alert(committed?'DB에 저장했지만 다시 불러오지 못했습니다. 새로고침해 주세요.':e.code==='40001'?'다른 사용자가 일정이나 직원 정보를 먼저 변경했습니다. 요청하신 변경은 저장되지 않았습니다. 최신 내용을 확인한 뒤 다시 시도해 주세요.':e.status===403||e.status===401?'로그인 상태와 권한을 확인하세요.':'저장 결과를 확인할 수 없습니다. 새로고침 후 확인하세요.');return false}}
+async function write(fn,k=focus){if(busy||!profile||!ready)return false;lock(true,'저장 중…');let committed=false;try{await fn();committed=true;announceSave();if(customDrafts.has(month)&&$('counts').querySelector('.customCount')&&document.activeElement?.id==='saveCounts')clearCustomDraft(month);await load(k);lock(false);notice('저장했습니다.');return true}catch(e){if(modal.open)modal.close();if(e.code==='40001'){clearCustomDraft(month);chosen=null;clean()}try{await load(focus);lock(false)}catch{ready=false;lock(false,'연결 실패 · 새로고침해 주세요')}informUser(committed?'DB에 저장했지만 다시 불러오지 못했습니다. 새로고침해 주세요.':e.code==='40001'?'다른 사용자가 일정이나 직원 정보를 먼저 변경했습니다. 요청하신 변경은 저장되지 않았습니다. 최신 내용을 확인한 뒤 다시 시도해 주세요.':e.status===403||e.status===401?'로그인 상태와 권한을 확인하세요.':'저장 결과를 확인할 수 없습니다. 새로고침 후 확인하세요.');return false}}
 function applyChange(action,rows=[],names=[],pins=false,m=month,v=version){return rpc('apply',{p_month:m+'-01',p_version:v,p_action:action,p_rows:rows,p_names:names,p_pins:pins})}
 function save(action,pins=false){const rows=changes(base,db,month);if(!rows.length){render();return}if(!action||action==='SCHEDULE_EDIT'){const r=rows[0];action=rows.length>1||r.was&&r.type!==r.prev?'SCHEDULE_EDIT':r.type===null?'SCHEDULE_DELETE':r.prev===null?'SCHEDULE_CREATE':r.type!==r.prev?'SCHEDULE_UPDATE':r.fixed?'SCHEDULE_FIX':'SCHEDULE_UNFIX'}return write(()=>applyChange(action,rows,[],pins))}
 function saveCustomConfig(c){const rows=c.enabled?db.staff.filter(p=>c.values[p.id]).map(p=>{const [a,b,cnt]=c.values[p.id];return {name:p.name,a,b,c:cnt}}):[];return write(async()=>{await applyChange(c.enabled?(conf.enabled?'SUMMARY_CUSTOM_UPDATE':'SUMMARY_CUSTOM_ENABLE'):'SUMMARY_CUSTOM_DISABLE',rows);clearCustomDraft(month)})}
@@ -261,8 +275,8 @@ function renderCounts(){
 }
 $('customCounts').onchange =async e=>{
  const enabled=e.target.checked;
- if(JSON.stringify(customConfig())!==displayedCustomState){renderCounts();alert('다른 탭에서 커스텀 집계가 변경되었습니다. 최신 상태를 확인하고 다시 시도해 주세요.');return}
- if(!enabled&&!confirm('커스텀 집계를 해제하고 실제 근무 일정 기준으로 돌아갈까요? 수정한 집계 값은 삭제됩니다.')){e.target.checked=true;return}
+ if(JSON.stringify(customConfig())!==displayedCustomState){renderCounts();informUser('다른 탭에서 커스텀 집계가 변경되었습니다. 최신 상태를 확인하고 다시 시도해 주세요.');return}
+ if(!enabled&&!await askUser('커스텀 집계 해제','해제','커스텀 집계를 해제하고 실제 근무 일정 기준으로 돌아갈까요? 수정한 집계 값은 삭제됩니다.')){e.target.checked=true;return}
  const values={};if(enabled)for(const [name,a,b,c] of stats()){values[db.staff.find(p=>p.name===name).id]=[a,b,c]}
  if(await saveCustomConfig({enabled,values}))clearCustomDraft(month);
  render()
@@ -278,8 +292,8 @@ $('counts').addEventListener('input',e=>{
 });
 $('saveCounts').onclick =async ()=>{
  const config=customConfig();if(!config?.enabled){renderCounts();return}
- if(!customDraftBases.has(month)&&JSON.stringify(config)!==displayedCustomState){renderCounts();alert('다른 탭에서 커스텀 집계가 변경되었습니다. 최신 상태를 확인하고 다시 시도해 주세요.');return}
- if(customDraftBases.has(month)&&customDraftBases.get(month)!==version){clearCustomDraft(month);renderCounts();alert('일정이나 직원 정보가 변경되어 저장하지 않았습니다. 최신 내용을 확인해 주세요.');return;}
+ if(!customDraftBases.has(month)&&JSON.stringify(config)!==displayedCustomState){renderCounts();informUser('다른 탭에서 커스텀 집계가 변경되었습니다. 최신 상태를 확인하고 다시 시도해 주세요.');return}
+ if(customDraftBases.has(month)&&customDraftBases.get(month)!==version){clearCustomDraft(month);renderCounts();informUser('일정이나 직원 정보가 변경되어 저장하지 않았습니다. 최신 내용을 확인해 주세요.');return;}
  const inputs=[...$('counts').querySelectorAll('.customCount')];
  const invalid=inputs.find(i=>!i.checkValidity());if(invalid){invalid.reportValidity();return}
  const values=JSON.parse(JSON.stringify(config.values||{}));for(const i of inputs){if(!Object.hasOwn(values,i.dataset.id))values[i.dataset.id]=[0,0,0];values[i.dataset.id][Number(i.dataset.type)]=Number(i.value)}
@@ -376,7 +390,7 @@ grid.ondragover=e=>{
  if(target){e.preventDefault();e.dataTransfer.dropEffect=swap?'move':'copy';target.classList.add('over')}
 };
 grid.ondragleave=e=>{if(!grid.contains(e.relatedTarget))grid.querySelector('.over')?.classList.remove('over')};
-function assign(k,id){if(pinned(k,id)){alert('고정 일정입니다. 직원 선택을 해제하고 날짜 편집에서 고정을 풀어 주세요.');return}setPin(db,k,id,pinMode);focus=k;month=k.slice(0,7);(db.days[k]??={})[id]=shift;save()}
+function assign(k,id){if(pinned(k,id)){informUser('고정 일정입니다. 직원 선택을 해제하고 날짜 편집에서 고정을 풀어 주세요.');return}setPin(db,k,id,pinMode);focus=k;month=k.slice(0,7);(db.days[k]??={})[id]=shift;save()}
 grid.ondrop=e=>{
  e.preventDefault();
  const target=targetFor(e);
@@ -389,7 +403,7 @@ grid.ondrop=e=>{
 };
 const modal=$('modal');
 
-function openBox(label,body){modal.innerHTML='<div class="flex"><h2 id="title">'+label+'</h2><button class="right plain" aria-label="닫기" id="close">✕</button></div>'+body;$('close').onclick=()=>modal.close();if(!modal.open)modal.showModal()}
+function openBox(label,body){modal.innerHTML='<div class="flex"><h2 id="title">'+label+'</h2><button class="right plain" aria-label="닫기" id="close">✕</button></div>'+body;decorateDialog(modal,label);$('close').onclick=()=>modal.close();if(!modal.open)modal.showModal()}
 grid.onclick=e=>{if(!profile||busy)return;
 let b=e.target.closest('.day');if(!b||b.querySelector('.num').disabled)return;let k=b.dataset.key;
 if(e.target.closest('.remove')){
@@ -410,7 +424,7 @@ openBox('직원 관리','<p><strong>'+title()+' 휴무 한도</strong></p><p cla
  const limit=offLimit(p);
  const options=[null,...Array.from({length:last()+1},(_,i)=>i)].map(n=>'<option value="'+(n??'none')+'"'+(n===limit?' selected':'')+'>'+(n===null?'제한 없음':n+'일')+'</option>').join('');
  return '<div class="row"><strong>'+esc(p.name)+'</strong><select class="offSelect" data-limit="'+p.id+'" aria-label="'+esc(p.name)+' 휴무 한도">'+options+'</select><button class="danger" data-remove="'+p.id+'">삭제</button></div>'
-}).join('')+'<p class="muted">직원을 삭제해도 기존 근무 기록은 유지됩니다. 같은 이름을 추가하면 복원됩니다.</p><form class="flex" id="add"><input id="name" required maxlength="12" placeholder="직원 이름" aria-label="직원 이름"><button class="primary">추가</button></form><p class="error" id="msg"></p><div class="actions flex"><button id="done">완료</button></div>');
+}).join('')+'<p class="muted">직원을 삭제해도 기존 근무 기록은 유지됩니다. 같은 이름을 추가하면 복원됩니다.</p><form class="flex" id="add"><input id="name" required maxlength="12" placeholder="직원 이름" aria-label="직원 이름"><button class="primary">추가</button></form><p class="error" id="msg"></p><div class="actions flex"><button class="primary" id="done">완료</button></div>');
 modal.querySelectorAll('[data-limit]').forEach(select=>select.onchange=()=>{
  const p=db.staff.find(x=>x.id===+select.dataset.limit);
  adminAction('MONTHLY_OFF_LIMIT_UPDATE',p,{max_off_days:select.value==='none'?null:Number(select.value)})
@@ -418,7 +432,7 @@ modal.querySelectorAll('[data-limit]').forEach(select=>select.onchange=()=>{
 
 });
 $('done').onclick=()=>modal.close();
-modal.querySelectorAll('[data-remove]').forEach(b=>b.onclick=async()=>{let p=db.staff.find(x=>x.id===+b.dataset.remove);if(!confirm(p.name+' 직원을 목록에서 삭제할까요? 기존 배정은 유지됩니다.'))return;chosen=null;if(await adminAction('EMPLOYEE_DELETE',p))manage()});
+modal.querySelectorAll('[data-remove]').forEach(b=>b.onclick=async()=>{let p=db.staff.find(x=>x.id===+b.dataset.remove);if(!await askUser('직원 삭제','삭제',p.name+' 직원을 목록에서 삭제할까요? 기존 배정은 유지됩니다.'))return;chosen=null;if(await adminAction('EMPLOYEE_DELETE',p))manage()});
 $('add').onsubmit=async e=>{e.preventDefault();let name=$('name').value.trim(),p=db.staff.find(x=>x.name===name);if(!name||p&&!p.removed){$('msg').textContent=name?'이미 등록한 이름입니다.':'이름을 입력하세요.';return}if(await write(()=>applyChange('EMPLOYEE_CREATE',[],[name]))){manage();$('name').focus()}}};
 $('clearMonth').onclick=()=>{
  const keys=Array.from({length:last()},(_,i)=>day(i+1));
@@ -441,10 +455,10 @@ $('clearMonth').onclick=()=>{
  }
  $('scopes').onchange=e=>{selected=e.target.value;update()};
  $('clearPins').onchange=update;update();
- $('clearSubmit').onclick=()=>{
+ $('clearSubmit').onclick=async()=>{
   const todo=targets(selected);if(!todo.length)return;
   const fixed=todo.filter(x=>x.lock).length;
-  if(!confirm(title()+' '+options.find(o=>o[0]===selected)[1]+' 일정 '+todo.length+'건을 삭제할까요?\n'+(fixed?'고정 일정 '+fixed+'건도 삭제됩니다.':'고정 일정은 유지됩니다.')+' 삭제한 일정은 되돌릴 수 없습니다.'))return;
+  if(!await askUser('근무 삭제','삭제',title()+' '+options.find(o=>o[0]===selected)[1]+' 일정 '+todo.length+'건을 삭제할까요?\n'+(fixed?'고정 일정 '+fixed+'건도 삭제됩니다.':'고정 일정은 유지됩니다.')+' 삭제한 일정은 되돌릴 수 없습니다.'))return;
   for(const {k,id} of todo){delete db.days[k][id];setPin(db,k,id,false);if(!Object.keys(db.days[k]).length)delete db.days[k]}
   chosen=null;modal.close();save(selected==='all'?'SCHEDULE_MONTH_DELETE':'SCHEDULE_EMPLOYEE_DELETE',$('clearPins').checked)
  };
@@ -599,13 +613,13 @@ function bulkMode(){
    for(const x of $('bulkTypes').children){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))}
    $('skip').checked=false;preview()
  };
- $('bulkApply').onclick=()=>{
+ $('bulkApply').onclick=async()=>{
    const {id,empty,different,same}=plan(),person=people.find(p=>String(p.id)===id);
    if(!person||type===null)return;
    const replace=$('skip').checked?[]:different;
    if(replace.length){
      const counts=types.map((v,i)=>{const n=replace.filter(d=>db.days[day(d)][id]===i).length;return n?v+' '+n+'일':''}).filter(Boolean).join(', ');
-     if(!confirm(title()+' '+person.name+' 직원의 기존 일정 '+replace.length+'일('+counts+')을 '+types[type]+' 근무로 바꿀까요?\n빈 날짜 '+empty.length+'일에도 '+types[type]+' 근무를 배정합니다.\n취소하면 아무 일정도 변경되지 않습니다.'))return
+     if(!await askUser('근무 배정 변경','변경 적용',title()+' '+person.name+' 직원의 기존 일정 '+replace.length+'일('+counts+')을 '+types[type]+' 근무로 바꿀까요?\n빈 날짜 '+empty.length+'일에도 '+types[type]+' 근무를 배정합니다.\n취소하면 아무 일정도 변경되지 않습니다.'))return
    }
    const lock=$('bulkPin').checked;
    for(const d of [...empty,...replace,...(lock&&!$('skip').checked?same:[])]){const k=day(d);if(pinned(k,id))continue;(db.days[k]??={})[id]=type;setPin(db,k,id,lock)}
@@ -694,7 +708,7 @@ return zip({
 'xl/styles.xml':styles,
 'xl/worksheets/sheet1.xml':sheetXML(calendar,'H',21,16,'landscape','68442C'),
 'xl/worksheets/sheet2.xml':sheetXML(totals,'E',17,27,'portrait','788452')})}
-$('excel').onclick=async()=>{if(!manager()||busy)return;lock(true,'엑셀 준비 중…');try{const data=await rpc('admin_action',{p_action:'EXCEL_EXPORT',p_data:{},p_month:month+'-01'});if(data.version!==version){await load();alert('최신 일정으로 갱신했습니다. 다시 다운로드하세요.');return}let a=document.createElement('a');a.href=URL.createObjectURL(workbook());a.download='Baris Lab_근무표_'+month+'.xlsx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}catch{alert('엑셀 다운로드 실패')}finally{lock(false)}};
+$('excel').onclick=async()=>{if(!manager()||busy)return;lock(true,'엑셀 준비 중…');try{const data=await rpc('admin_action',{p_action:'EXCEL_EXPORT',p_data:{},p_month:month+'-01'});if(data.version!==version){await load();informUser('최신 일정으로 갱신했습니다. 다시 다운로드하세요.');return}let a=document.createElement('a');a.href=URL.createObjectURL(workbook());a.download='Baris Lab_근무표_'+month+'.xlsx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}catch{informUser('엑셀 다운로드 실패')}finally{lock(false)}};
 const invalid='Baris Lab에서 내려받은 월간 근무표(.xlsx)를 선택해 주세요.';
 function ensure(ok,message=invalid){if(!ok)throw Error(message)}
 // Only read the workbook, first worksheet and shared strings. No network requests.
@@ -826,7 +840,7 @@ function importError(message){
  $('ack').onclick=()=>modal.close()
 }
 async function previewImport({m,label,names,records,count}){
- const current=await getMonth(m),db=convert(current).data;if(m===month&&current.version!==version){await refresh();alert('다른 사용자가 먼저 변경했습니다. 최신 일정을 확인하고 파일을 다시 선택하세요.');return}const pinned=(k,id)=>!!db.pins?.[k]?.[id];
+ const current=await getMonth(m),db=convert(current).data;if(m===month&&current.version!==version){await refresh();informUser('다른 사용자가 먼저 변경했습니다. 최신 일정을 확인하고 파일을 다시 선택하세요.');return}const pinned=(k,id)=>!!db.pins?.[k]?.[id];
  const next=JSON.parse(JSON.stringify(db)),lookup=new Map(next.staff.map(p=>[p.name,p]));
  let pinCount=0,oldPins=0;let added=[],old=0,removed=0,changed=0,fresh=0;
  for(const name of names){
@@ -1006,7 +1020,7 @@ $('png').onclick=async()=>{
    openBox('이미지 저장 실패','<p>이미지를 만들지 못했습니다. 브라우저를 새로고침한 후 다시 시도해 주세요.</p>')
  }finally{button.disabled=false}
 };
-async function signOut(){if(!profile||busy)return;if(drawer.open)drawer.close();lock(true,'로그아웃 중…');try{await renew();if(auth)await request('/auth/v1/logout?scope=local',{},auth.access_token)}catch(e){if(e.status!==401){lock(false);alert('로그아웃 요청에 실패했습니다. 다시 시도하세요.');return}}setAuth(null);profile=null;chosen=null;pinMode=false;customDrafts.clear();customDraftBases.clear();controls();render();lock(false)}
+async function signOut(){if(!profile||busy)return;if(drawer.open)drawer.close();lock(true,'로그아웃 중…');try{await renew();if(auth)await request('/auth/v1/logout?scope=local',{},auth.access_token)}catch(e){if(e.status!==401){lock(false);informUser('로그아웃 요청에 실패했습니다. 다시 시도하세요.');return}}setAuth(null);profile=null;chosen=null;pinMode=false;customDrafts.clear();customDraftBases.clear();controls();render();lock(false)}
 $('logoutBtn').onclick=$('headerLogout').onclick=signOut;
 $('loginBtn').onclick=()=>{if(profile||busy)return;openBox('로그인','<form id="loginForm"><label>아이디<input id="loginId" autocomplete="username" autocapitalize="none" maxlength="40" required pattern="[A-Za-z0-9_]{2,40}"></label><label>비밀번호<input id="loginPw" type="password" autocomplete="current-password" required></label><div id="authError" class="error" role="alert"></div><button class="primary">로그인</button></form>');$('loginId').focus();$('loginForm').onsubmit=async e=>{e.preventDefault();if(busy)return;const login=$('loginId').value.trim().toLowerCase();lock(true,'로그인 중…');try{const result=await request('/functions/v1/baris-login',{login,password:$('loginPw').value});setAuth(result);profile=await rpc('me');if(!profile)throw Error('inactive');await load();lock(false);modal.close()}catch(err){setAuth(null);profile=null;controls();lock(false);$('loginPw').value='';$('authError').textContent=err.status===429?'잠시 후 다시 시도해 주세요.':err.status===400?'아이디 또는 비밀번호를 확인하세요.':'로그인할 수 없습니다. 계정과 연결을 확인하세요.';$('loginPw').focus()}}};
 const actionNames={INITIAL_ACCOUNTS:'초기 계정 등록',INITIAL_EMPLOYEES:'초기 직원 등록',IMAGE_EXPORT:'이미지 다운로드',SCHEDULE_CREATE:'일정 추가',SCHEDULE_UPDATE:'일정 변경',SCHEDULE_DELETE:'일정 삭제',SCHEDULE_EDIT:'날짜 편집',SCHEDULE_FIX:'고정',SCHEDULE_UNFIX:'고정 해제',SCHEDULE_SWAP:'일정 교체',SCHEDULE_BULK_ASSIGN:'일괄 배정',SCHEDULE_RANDOM_ASSIGN:'랜덤 배정',SCHEDULE_EMPLOYEE_DELETE:'직원별 일정 삭제',SCHEDULE_MONTH_DELETE:'월 전체 삭제',EXCEL_IMPORT:'엑셀 업로드',EXCEL_EXPORT:'엑셀 다운로드',EMPLOYEE_CREATE:'직원 추가·복원',EMPLOYEE_DELETE:'직원 삭제',MONTHLY_OFF_LIMIT_UPDATE:'휴무 한도 변경',SUMMARY_CUSTOM_UPDATE:'커스텀 집계 수정',SUMMARY_CUSTOM_ENABLE:'커스텀 집계 활성화',SUMMARY_CUSTOM_DISABLE:'커스텀 집계 해제',LOGIN_SUCCESS:'로그인 성공',SESSION_ENDED:'세션 종료',LOGIN_FAIL:'로그인 실패'};
@@ -1086,7 +1100,7 @@ function pick(byMonth){
  if(byMonth){box.innerHTML='<div class="yearLine"><button aria-label="이전 해">‹</button><input type="number" aria-label="연도" min="1900" max="9999" required value="'+month.slice(0,4)+'"><button aria-label="다음 해">›</button></div>';
  const year=box.querySelector('input');year.previousSibling.onclick=()=>year.stepDown();year.nextSibling.onclick=()=>year.stepUp();
  for(let i=1;i<=12;i++){const b=logNode('button',i+'월');b.classList.toggle('primary',i===+month.slice(5));b.onclick=()=>{if(year.reportValidity()){$('picker').close();go(Number(year.value)+'-'+String(i).padStart(2,'0')+'-01')}};box.append(b)}}
- $('picker').showModal()
+ $('picker').querySelector('strong').lastChild.textContent=byMonth?'연월 선택':'날짜 선택';$('picker').showModal()
 }
 $('findDay').onclick=()=>pick(false);$('month').tabIndex=0;$('month').setAttribute('role','button');$('month').setAttribute('aria-haspopup','dialog');$('month').onclick=()=>pick(true);$('month').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pick(true)}};
 $('search').onsubmit=e=>{e.preventDefault();$('picker').close();go($('date').value)};
@@ -1159,5 +1173,26 @@ async function checkVersion(){if(polling||!idleCalendar())return;polling=true;co
 setInterval(checkVersion,20000);
 window.addEventListener('offline',()=>notice('네트워크 연결을 확인해 주세요.'));window.addEventListener('online',syncView);
 
+
+function decorateDialog(el,label){
+ const heading=el.querySelector('h2,form strong');if(!heading)return;
+ const type=/삭제|해제|실패/.test(label)?'danger':/직원/.test(label)?'staff':/로그인/.test(label)?'login':/엑셀/.test(label)?'file':/이력|상세/.test(label)?'history':/안내/.test(label)?'info':'calendar';
+ el.dataset.kind=type;
+ const marks={calendar:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M9 15l2 2 4-4',staff:'M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M3 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2M20 7v6m-3-3h6',danger:'M12 3 2 21h20L12 3zM12 10v4m0 3v.2',login:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2',file:'M5 3h9l5 5v13H5zM14 3v6h5M9 12l6 6m0-6-6 6',history:'M3 4v6h6m-6 0a9 9 0 1 1 2 8m7-11v6l4 2',info:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 11v5m0-9v.5'};
+ heading.parentElement.classList.add('popupHead');heading.classList.add('popupTitle');
+ heading.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+marks[type]+'"/></svg>');
+ const x=heading.parentElement.querySelector('button');if(x)x.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg>';
+ el.scrollTop=0;
+}
+function askUser(title,action,message){
+ const box=document.createElement('dialog');box.className='decision';box.setAttribute('aria-label',title);
+ box.innerHTML='<div><h2></h2></div><p></p><div class="actions"></div>';
+ box.querySelector('h2').textContent=title;box.querySelector('p').textContent=message;decorateDialog(box,title);
+ const cancel=logNode('button','취소'),ok=logNode('button',action||'확인',action&&/삭제|해제/.test(title)?'destructive':'primary');
+ if(action)box.lastElementChild.append(cancel);box.lastElementChild.append(ok);(action?cancel:ok).autofocus=true;
+ document.body.append(box);return new Promise(resolve=>{let accepted=false;box.onclose=()=>{box.remove();resolve(accepted)};cancel.onclick=()=>box.close();ok.onclick=()=>{accepted=true;box.close()};box.showModal()})
+}
+function informUser(message){return askUser('안내',null,message)}
+decorateDialog($('picker'),'날짜 선택');decorateDialog($('changesPanel'),'변경 상세');
 controls();refresh();
 </script></body></html>

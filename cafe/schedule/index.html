@@ -15,23 +15,60 @@ header{position:relative}
 #accountBar button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:7px 12px;border:1px solid #fff9e9a0;border-radius:9px;background:#17271ec9;color:#fff9ef;box-shadow:0 2px 8px #0002;backdrop-filter:blur(5px);white-space:nowrap}
 #accountBar button:hover,#accountBar button[aria-expanded=true]{background:#17271ef5}
 #accountBar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#accountBar .accountChevron{width:12px;height:12px}#authLabel{font-weight:650;max-width:125px;overflow:hidden;text-overflow:ellipsis}
-#accountMenu{position:fixed;z-index:1000;display:grid;gap:3px;width:156px;box-sizing:border-box;margin:0;padding:5px;border:1px solid #d7cbb8;border-radius:10px;background:#fffdf7;color:#40372c;box-shadow:0 8px 24px #0003}
-#accountMenu button{display:flex;align-items:center;gap:9px;justify-content:flex-start;width:100%;min-height:38px;padding:8px 10px;background:transparent;border:0;border-radius:6px;color:inherit;font-size:14px;text-align:left;white-space:nowrap}
-#accountMenu button:hover,#accountMenu button:focus-visible{background:#eee7da}#accountMenu svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:850px){#accountBar{top:10px;right:3%;font-size:13px}#accountBar button{min-height:36px;padding:6px 9px;gap:5px}#authLabel{max-width:78px}#accountMenu button{min-height:44px}}
-#loginForm{display:grid;gap:12px;margin-top:16px}#loginForm label{display:grid;gap:5px}#loginForm input{width:100%;box-sizing:border-box;font-size:16px}#authError:empty{display:none}body:not(.manager) :is(#manage,#upload,#excel,.customCheck,#saveCounts),body:not(.writer) :is(#people,.manageActions,#legend,#hint,.remove),body:not(.owner) #auditBtn,[hidden]{display:none!important}body:not(.writer) .day,body:not(.writer) .event,body:not(.writer) .num{cursor:default!important}#auditList{max-height:55vh;overflow:auto;overflow-wrap:anywhere}#auditList details{padding:10px 0;border-bottom:1px solid #99775544}#auditList summary{cursor:pointer;font-size:14px}#auditList p{white-space:pre-wrap;font-size:13px}#cloudState{display:block;margin:8px 0 0;color:inherit;font-size:13px}#cloudState:empty{display:none}body.busy #grid{pointer-events:none}
+
+#brand{display:flex;flex-flow:row nowrap;align-items:center;justify-content:flex-start;gap:14px}
+#menuOpen,#drawerClose{background:transparent;box-shadow:none;border:0;color:inherit;width:42px;height:42px;padding:8px;display:grid;place-items:center}
+#menuOpen{border:1px solid #fff6;border-radius:10px;background:#18271e55}
+#menuOpen:hover{background:#18271e99}
+:is(#drawer,#viewTabs,#menuOpen) svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#menuOpen svg{width:23px;height:23px}
+#drawer{position:fixed;inset:0 auto 0 0;margin:0;padding:0;width:min(326px,88vw);height:100%;height:100dvh;max-height:none;max-width:none;border:0;border-radius:0;background:#fffcf6;color:#383e30;box-shadow:8px 0 32px #1e241b29}
+#drawer[open]{display:flex;flex-direction:column;overflow:auto}#drawer::backdrop{background:#171f1966}html:has(#drawer[open]){overflow:hidden;scrollbar-gutter:stable}
+#drawer .drawerTop{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 14px 23px;background:#465135;color:#fff8e8;font:24px Georgia,serif}
+.who{padding:25px 22px;border-bottom:1px solid #dedbcb;overflow-wrap:anywhere}.who b{font-size:20px}.who span{margin-left:10px;font-size:13px;color:#60684f}.who div{margin-top:9px;color:#716c60;font-size:13px}.who time{margin-left:6px;font-variant-numeric:tabular-nums}
+#sideViews{display:grid;gap:5px;padding:16px}#drawer #logoutBtn{margin:16px 16px max(18px,env(safe-area-inset-bottom));color:#844837;border-top:1px solid #e1ddcf;border-radius:0}
+#viewTabs{display:flex;gap:16px;border-bottom:1px solid #cfc6b2;padding-top:6px}
+#viewTabs button,#drawer nav button,#drawer #logoutBtn{display:flex;gap:9px;align-items:center;justify-content:flex-start;background:transparent;border:0;box-shadow:none;font-size:15px;font-weight:600;padding:14px 16px;color:#6a685c}
+#viewTabs button{border-bottom:3px solid transparent;border-radius:0;margin-bottom:-1px}#viewTabs [aria-current=page]{color:#38482c;border-color:#465635;font-weight:750}
+#drawer nav [aria-current=page],#drawer nav button:hover,#viewTabs button:hover{background:#e9ebdd;color:#36452a}
+#historyView{margin:20px 0 42px;color:#363d31;font-size:14px}
+#historyKinds{display:flex;gap:4px;margin-bottom:14px}#historyKinds button{border:0;background:transparent;color:#6e6659}#historyKinds [aria-pressed=true],#logForm .primary{background:#465135;color:#fff}
+#logForm{display:grid;grid-template-columns:repeat(2,minmax(145px,1fr)) minmax(150px,1fr) minmax(170px,1.5fr) auto auto;align-items:end;gap:10px;padding:16px;background:#fffdf8;border:1px solid #ddd6c7;border-radius:12px;margin:0}
+#logForm label{display:grid;gap:6px;min-width:0;color:#655e52;font-size:13px;font-weight:600}#logForm :is(input,select,button){box-sizing:border-box;min-width:0;width:100%;height:40px;font-size:14px;padding:6px 10px;border-radius:8px}#logForm :is(input,select){background:white;border:1px solid #d9d4c9;color:#343931}
+.historyBar,.historyBar div{display:flex;align-items:center;justify-content:space-between;gap:12px}.historyBar{margin:14px 0;font-size:13px}.historyBar button{min-width:36px;height:36px;font-size:22px;padding:0 8px}.historyBar button:disabled{opacity:.4}
+#historyGrid{border-radius:12px;background:#fffdf9;border:1px solid #dbd5c6;overflow:hidden}#historyGrid:empty{display:none}
+.logRow{display:grid;grid-template-columns:1.2fr .85fr 1.2fr .8fr 1.4fr .85fr 64px;align-items:center;gap:12px;padding:12px 18px;line-height:1.55;border-top:1px solid #ebe6da;overflow-wrap:anywhere}.logRow:first-child{border:0}.logRow.logHead{background:#eeeade;color:#625e4e;font-size:13px;font-weight:bold}.logRow:not(.logHead):hover{background:#faf7ee}.logRow button{font-size:13px;padding:7px 9px}.logRow time{font-variant-numeric:tabular-nums}.logRow small{display:block;color:#746f63;font-size:13px}.logRow b{color:#3b5137}.logRow .removed{color:#984431}
+.logDetail{background:#f5f3eb;padding:12px 18px;max-height:380px;overflow:auto;overflow-wrap:anywhere}.changeLine{display:grid;grid-template-columns:1fr 1.3fr 22px 1.3fr;gap:10px;align-items:center;border-bottom:1px solid #ded9cb;padding:10px 0;white-space:pre-line}.changeLine:last-child{border:0}.changeLine span:nth-child(2){color:#89503b}.changeLine span:last-child{color:#355a3e}
+@media(max-width:940px){#logForm{grid-template-columns:repeat(4,minmax(0,1fr))}#logForm label,#logForm button{grid-column:span 2}.logRow{font-size:13px;gap:6px;padding:12px 9px}}
+@media(max-width:720px){#brand{gap:10px}#viewTabs{gap:0}#viewTabs button{flex:1;justify-content:center;font-size:14px;padding:12px 5px}#historyView{margin-top:12px}#logForm{padding:10px;gap:8px}#logForm :is(input,select){font-size:16px;padding:4px}#logForm input::placeholder{font-size:12px}.logRow.logHead{display:none}.logRow{grid-template-columns:1fr 1fr auto;gap:7px 10px;padding:13px;font-size:14px}.logRow time{grid-column:1/3;font-size:12px;color:#696455}.logRow time small{display:inline;margin-left:6px}.logRow button{grid-column:3;grid-row:1/3;min-height:40px}.logRow b{grid-row:2;grid-column:1}.logRow span{font-size:13px}.logRow span[data-label]::before{content:attr(data-label) ' ';color:#766e61;font-size:11px}.logRow .actor{grid-row:2;grid-column:2}.logRow .target{grid-column:1}.logRow .names{grid-column:2/4}.logRow .device{grid-column:1/-1}.logDetail{padding:8px 13px}.changeLine{grid-template-columns:1fr 14px 1fr;font-size:13px}.changeLine strong{grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){#drawer[open]{animation:drawerSlide .18s ease-out}@keyframes drawerSlide{from{transform:translateX(-100%)}to{transform:translateX(0)}}}
+#loginForm{display:grid;gap:12px;margin-top:16px}#loginForm label{display:grid;gap:5px}#loginForm input{width:100%;box-sizing:border-box;font-size:16px}#authError:empty{display:none}body:not(.manager) :is(#manage,#upload,#excel,.customCheck,#saveCounts),body:not(.writer) :is(#people,.manageActions,#legend,#hint,.remove),body:not(.writer) :is(.tools,#png),body:not(.manager) :is(#viewTabs,#sideViews,#historyView),[hidden]{display:none!important}body:not(.writer) .day,body:not(.writer) .event,body:not(.writer) .num{cursor:default!important}#cloudState{display:block;margin:8px 0 0;color:inherit;font-size:13px}#cloudState:empty{display:none}body.busy #grid{pointer-events:none}
 </style></head><body>
-<header><div><span class="logo">Baris Lab</span><strong>근무 일정표</strong></div><nav id="accountBar" aria-label="계정 관리"><button type="button" id="loginBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m11-9h6v18h-6"/></svg>로그인</button><button type="button" id="accountBtn" aria-controls="accountMenu" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span id="authLabel"></span><svg class="accountChevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></nav></header>
-<section id="accountMenu" aria-label="계정 메뉴" hidden><button type="button" id="auditBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg>감사 로그</button><button type="button" id="logoutBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 17l5-5-5-5m5 5H8m2-9H4v18h6"/></svg>로그아웃</button></section>
+<header><div id="brand"><button id="menuOpen" aria-label="메뉴 열기" aria-controls="drawer" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button><span class="logo">Baris Lab</span></div>
+<nav id="accountBar" aria-label="계정 관리"><button type="button" id="loginBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m11-9h6v18h-6"/></svg>로그인</button></nav></header>
+<dialog id="drawer" aria-label="계정 및 메뉴">
+<div class="drawerTop"><b>Baris Lab</b><button id="drawerClose" aria-label="메뉴 닫기" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+<div class="who"><b id="accountName"></b><span id="accountRole"></span><div>로그인 시간 <time id="signedAt"></time></div></div>
+<nav id="sideViews" aria-label="화면 이동" hidden><button data-view="schedule" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 15h2m4 0h2"/></svg>근무 일정표</button><button data-view="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v5h5M4 10a9 9 0 1 1 1 7M12 7v6l4 2"/></svg>변경 이력</button></nav>
+<button id="logoutBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 17l5-5-5-5m5 5H8m2-9H4v18h6"/></svg>로그아웃</button></dialog>
 <main><span id="cloudState" role="status"></span>
+<nav id="viewTabs" aria-label="화면 선택" hidden><button data-view="schedule" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 15h2m4 0h2"/></svg>근무 일정표</button><button data-view="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v5h5M4 10a9 9 0 1 1 1 7M12 7v6l4 2"/></svg>변경 이력</button></nav>
+<section id="historyView" aria-label="변경 이력" hidden>
+<div id="historyKinds" hidden><button id="activityBtn" aria-pressed="true">작업 이력</button><button id="sessionsBtn" aria-pressed="false">접속 이력</button></div>
+<form id="logForm">
+<label>시작일<input type="date" id="logFrom"></label><label>종료일<input type="date" id="logTo"></label>
+<label>실행 기능<select id="logType"></select></label><label>검색<input id="logQ" type="search" maxlength="80" placeholder="계정, 직원, 대상 월"></label>
+<button class="primary">조회</button><button id="logClear" type="button">초기화</button></form>
+<div class="historyBar"><span id="logStatus" role="status"></span><div><button id="logPrev" aria-label="이전 페이지">‹</button><span id="logPage"></span><button id="logNext" aria-label="다음 페이지">›</button></div></div>
+<div id="historyGrid"></div></section>
+<div id="scheduleView">
 <div class="nav"><h1 id="month"></h1><button id="prev" aria-label="이전 달"></button><button id="now">오늘</button><button id="next" aria-label="다음 달"></button>
 <form class="flex right" style="margin-top:0" id="search"><input type="date" id="date" aria-label="날짜 검색" min="1900-01-01" max="9999-12-31" required><button>날짜 이동</button></form></div>
 <section class="panel">
 <div class="tools"><div class="people" id="people"></div><div class="manageActions" role="group" aria-label="근무 관리"><button class="plain" id="manage">직원 관리</button><button class="plain" id="bulk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/></svg>근무 배정</button><button class="plain" id="clearMonth"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>근무 삭제</button></div><div class="files" role="group" aria-label="일정표 파일 관리"><button id="png"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="2"/><path d="m4 19 6-6 3 3 4-5 4 5"/></svg>이미지 다운로드</button><button id="upload"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 16V3m-5 5 5-5 5 5"/></svg>엑셀 업로드</button><input type="file" hidden id="xlsx" accept=".xlsx"><button id="excel">엑셀 다운로드</button></div><div class="legend" id="legend"></div></div>
 <div id="grid"></div><p class="muted" id="hint"></p></section>
 <section class="panel summary"><div class="sumHead"><h2 id="totals"></h2><label class="customCheck"><input type="checkbox" id="customCounts">커스텀</label><button type="button" id="saveCounts" hidden>저장</button></div><table><thead><tr><th>직원</th><th>오픈</th><th>마감</th><th>휴무</th><th>총 근무일</th></tr></thead><tbody id="counts"></tbody></table></section>
-<footer class="muted"><span id="saved" class="save"></span><span id="note"></span></footer></main>
+<footer class="muted"><span id="saved" class="save"></span><span id="note"></span></footer></div></main>
 <dialog id="modal" aria-labelledby="title"></dialog>
 <script>
 const $=id=>document.getElementById(id),types=['오픈','마감','휴무'],week=[...'일월화수목금토'],
@@ -57,8 +94,7 @@ let db={staff:[],days:{},pins:{}},base,profile=null,auth=null,renewing,busy=fals
 try{auth=JSON.parse(sessionStorage.getItem(sessionKey))}catch{}
 function setAuth(s){auth=s?{access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at||Date.now()/1000+s.expires_in}:null;if(auth)sessionStorage.setItem(sessionKey,JSON.stringify(auth));else sessionStorage.removeItem(sessionKey)}
 function manager(){return ['ADMIN','ROOT'].includes(profile?.role)}
-function controls(){document.body.classList.toggle('manager',manager());document.body.classList.toggle('owner',profile?.role==='ROOT');document.body.classList.toggle('writer',!!profile);closeAccountMenu();$('loginBtn').hidden=!!profile;$('accountBtn').hidden=!profile;$('authLabel').textContent=profile?.login_id||'';$('accountBtn').title=profile?.login_id||'';}
-function lock(b,msg=''){busy=b;$('cloudState').textContent=msg;document.body.classList.toggle('busy',b);document.querySelectorAll('main > :not(#cloudState)').forEach(e=>e.inert=b||!ready);if(b)closeAccountMenu();$('accountBar').inert=b;$('accountMenu').inert=b;$('modal').inert=b}
+function lock(b,msg=''){busy=b;$('cloudState').textContent=msg;document.body.classList.toggle('busy',b);document.querySelectorAll('main > :not(#cloudState)').forEach(e=>e.inert=b||!ready);$('accountBar').inert=b;$('menuOpen').inert=b;drawer.inert=b;$('modal').inert=b}
 async function request(path,data,token){const headers={'Content-Type':'application/json',apikey:publicKey};if(token)headers.Authorization='Bearer '+token;const r=await fetch(api+path,{method:'POST',headers,body:JSON.stringify(data),signal:AbortSignal.timeout(18000)});const text=await r.text();let v;try{v=text?JSON.parse(text):null}catch{}if(!r.ok)throw Object.assign(Error(v?.message||v?.msg||'서버 요청 실패'),{status:r.status,code:v?.code});return v}
 async function renew(){if(!auth||auth.expires_at>Date.now()/1000+90)return;if(!renewing)renewing=request('/auth/v1/token?grant_type=refresh_token',{refresh_token:auth.refresh_token}).then(setAuth).catch(e=>{if([400,401,403].includes(e.status)){setAuth(null);profile=null;controls()}throw e}).finally(()=>renewing=null);await renewing}
 async function rpc(name,data={}){await renew();return request('/rest/v1/rpc/baris_'+name,data,auth?.access_token)}
@@ -72,7 +108,7 @@ const getMonth=m=>rpc('get_month',{p_month:m+'-01'});
 async function load(k=focus){let m=k.slice(0,7),d=dateOf(m+'-01');let months=[m];for(const i of [-1,1]){let t=new Date(d);t.setMonth(d.getMonth()+i);if(t.getFullYear()>=1900&&t.getFullYear()<=9999)months.push(key(t).slice(0,7))}
 const [cur,...adj]=await Promise.all(months.map(getMonth));const {data,config}=convert(cur,adj);if(!data.staff.some(p=>!p.removed&&p.id===chosen))chosen=null;if(customDraftBases.has(m)&&customDraftBases.get(m)!==cur.version){clearCustomDraft(m);alert('일정이나 직원 정보가 변경되어 작성 중인 집계를 적용하지 않았습니다. 최신 내용을 확인해 주세요.')}db=data;base=structuredClone(data);version=cur.version;conf=config;focus=k;month=m;ready=true;controls();render()}
 async function refresh(k=focus){if(busy)return;lock(true,'불러오는 중…');try{await renew();profile=auth?await rpc('me'):null;if(!profile&&auth)setAuth(null);await load(k);lock(false)}catch(e){if(e.status===401){setAuth(null);profile=null}controls();ready=false;lock(false,'연결 실패 · 새로고침해 주세요')}}
-function syncView(){clearTimeout(reloadTimer);reloadTimer=setTimeout(()=>{if(!document.hidden&&!busy&&!modal.open&&!drag&&!swap&&!customDrafts.has(month)&&!document.activeElement?.matches('input,select'))refresh()},250)}
+function syncView(){clearTimeout(reloadTimer);reloadTimer=setTimeout(()=>{if(!document.hidden&&!busy&&!modal.open&&!drawer.open&&!drag&&!swap&&!customDrafts.has(month)&&!document.activeElement?.matches('input,select'))refresh()},250)}
 window.addEventListener('focus',syncView);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncView()});setInterval(()=>{if(!busy&&!document.hidden&&auth)renew().catch(()=>{})},45000);
 function changes(before,after,m){const rows=[];for(const date of new Set([...Object.keys(before.days),...Object.keys(after.days)])){if(date.slice(0,7)!==m)continue;for(const p of after.staff){const id=p.id,t=after.days[date]?.[id],fixed=!!after.pins?.[date]?.[id],prev=before.days[date]?.[id],was=!!before.pins?.[date]?.[id];if(t!==prev||fixed!==was)rows.push({name:p.name,date,type:codes[t]??null,fixed,prev:codes[prev]??null,was})}}return rows}
 async function write(fn,k=focus){if(busy||!profile||!ready)return false;lock(true,'저장 중…');let committed=false;try{await fn();committed=true;if(customDrafts.has(month)&&$('counts').querySelector('.customCount')&&document.activeElement?.id==='saveCounts')clearCustomDraft(month);await load(k);lock(false);return true}catch(e){if(modal.open)modal.close();if(e.code==='40001'){clearCustomDraft(month);chosen=null;clean()}try{await load(focus);lock(false)}catch{ready=false;lock(false,'연결 실패 · 새로고침해 주세요')}alert(committed?'DB에 저장했지만 다시 불러오지 못했습니다. 새로고침해 주세요.':e.code==='40001'?'다른 사용자가 일정이나 직원 정보를 먼저 변경했습니다. 요청하신 변경은 저장되지 않았습니다. 최신 내용을 확인한 뒤 다시 시도해 주세요.':e.status===403||e.status===401?'로그인 상태와 권한을 확인하세요.':'저장 결과를 확인할 수 없습니다. 새로고침 후 확인하세요.');return false}}
@@ -913,10 +949,11 @@ function calendarPNG(){
  return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error()),'image/png'))
 }
 $('png').onclick=async()=>{
+ if(!profile||busy||!ready)return;
  const button=$('png'),filename='Baris Lab_근무표_'+month+'.png';
  button.disabled=true;
  try{
-   if(profile)await rpc('image_export',{p_month:month+'-01'});const blob=await calendarPNG(),a=document.createElement('a');
+   await rpc('image_export',{p_month:month+'-01'});const blob=await calendarPNG(),a=document.createElement('a');
    a.href=URL.createObjectURL(blob);a.download=filename;
    document.body.append(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(a.href),60000)
@@ -924,16 +961,71 @@ $('png').onclick=async()=>{
    openBox('이미지 저장 실패','<p>이미지를 만들지 못했습니다. 브라우저를 새로고침한 후 다시 시도해 주세요.</p>')
  }finally{button.disabled=false}
 };
-function closeAccountMenu(returnFocus=false){$('accountMenu').hidden=true;$('accountBtn').setAttribute('aria-expanded','false');if(returnFocus&&!$('accountBtn').hidden)$('accountBtn').focus()}
-$('accountBtn').onclick=()=>{const menu=$('accountMenu'),button=$('accountBtn');if(!menu.hidden){closeAccountMenu();return}if(!profile||busy)return;const rect=button.getBoundingClientRect();menu.style.top=rect.bottom+6+'px';menu.style.right=Math.max(8,document.documentElement.clientWidth-rect.right)+'px';menu.hidden=false;button.setAttribute('aria-expanded','true')};
-document.addEventListener('click',e=>{if(!$('accountMenu').hidden&&!e.target.closest('#accountBar,#accountMenu'))closeAccountMenu()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('accountMenu').hidden){e.preventDefault();closeAccountMenu(true)}});
-window.addEventListener('resize',()=>closeAccountMenu());window.addEventListener('scroll',()=>closeAccountMenu(),{passive:true});
-$('logoutBtn').onclick=()=>{closeAccountMenu();$('loginBtn').click()};
-$('loginBtn').onclick=async()=>{if(profile){lock(true,'로그아웃 중…');try{await renew();if(auth)await request('/auth/v1/logout?scope=local',{},auth.access_token)}catch(e){if(e.status!==401){lock(false);alert('로그아웃 요청에 실패했습니다. 다시 시도하세요.');return}}setAuth(null);profile=null;chosen=null;pinMode=false;customDrafts.clear();customDraftBases.clear();controls();render();lock(false);return}
-openBox('로그인','<form id="loginForm"><label>아이디<input id="loginId" autocomplete="username" autocapitalize="none" maxlength="40" required pattern="[A-Za-z0-9_]{2,40}"></label><label>비밀번호<input id="loginPw" type="password" autocomplete="current-password" required></label><div id="authError" class="error" role="alert"></div><button class="primary">로그인</button></form>');$('loginId').focus();$('loginForm').onsubmit=async e=>{e.preventDefault();if(busy)return;const login=$('loginId').value.trim().toLowerCase();lock(true,'로그인 중…');try{const result=await request('/functions/v1/baris-login',{login,password:$('loginPw').value});setAuth(result);profile=await rpc('me');if(!profile)throw Error('inactive');modal.close();await load();lock(false)}catch(err){setAuth(null);profile=null;controls();lock(false);$('loginPw').value='';$('authError').textContent=err.status===429?'잠시 후 다시 시도해 주세요.':err.status===400?'아이디 또는 비밀번호를 확인하세요.':'로그인할 수 없습니다. 계정과 연결을 확인하세요.';$('loginPw').focus()}}};
-const actionNames={IMAGE_EXPORT:'이미지 다운로드',SCHEDULE_CREATE:'일정 추가',SCHEDULE_UPDATE:'일정 변경',SCHEDULE_DELETE:'일정 삭제',SCHEDULE_EDIT:'날짜 편집',SCHEDULE_FIX:'고정',SCHEDULE_UNFIX:'고정 해제',SCHEDULE_SWAP:'일정 교체',SCHEDULE_BULK_ASSIGN:'일괄 배정',SCHEDULE_RANDOM_ASSIGN:'랜덤 배정',SCHEDULE_EMPLOYEE_DELETE:'직원별 일정 삭제',SCHEDULE_MONTH_DELETE:'월 전체 삭제',EXCEL_IMPORT:'엑셀 업로드',EXCEL_EXPORT:'엑셀 다운로드',EMPLOYEE_CREATE:'직원 추가·복원',EMPLOYEE_DELETE:'직원 삭제',MONTHLY_OFF_LIMIT_UPDATE:'휴무 한도 변경',SUMMARY_CUSTOM_UPDATE:'커스텀 집계 수정',SUMMARY_CUSTOM_ENABLE:'커스텀 집계 활성화',SUMMARY_CUSTOM_DISABLE:'커스텀 집계 해제',LOGIN_SUCCESS:'로그인 성공',SESSION_ENDED:'세션 종료',LOGIN_FAIL:'로그인 실패'};
-$('auditBtn').onclick=()=>{closeAccountMenu();audit(false)};
-async function audit(login,before){if(profile?.role!=='ROOT')return;openBox('감사 로그','<div class="flex"><button id="actionsLog">변경 이력</button><button id="sessionLog">접속 이력</button></div><div id="auditList">조회 중…</div><button id="older" hidden>이전 기록</button>');const list=$('auditList');$('actionsLog').onclick=()=>audit(false);$('sessionLog').onclick=()=>audit(true);try{const log=await rpc(login?'login_page':'audit_page',{p_before:before,p_limit:30});if(list!==$('auditList'))return;list.textContent=log.length?'':'기록이 없습니다.';for(const r of log){const box=document.createElement('details'),heading=document.createElement('summary'),body=document.createElement('p'),action=r.action_type||r.event_type;heading.textContent=new Date(r.created_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' · '+r.login_id+' · '+(actionNames[action]||action)+(r.target_month?' · '+r.target_month.slice(0,7):'');body.textContent=[r.ip_address,r.device_type,r.os,r.browser,r.result].filter(Boolean).join(' · ');box.append(heading,body);list.append(box);if(!login)box.ontoggle=async()=>{if(!box.open||box.dataset.loaded)return;try{const details=await rpc('audit_details',{p_id:r.id});const describe=d=>!d?'없음':d.shift_type?types[codes.indexOf(d.shift_type)]+(d.is_fixed?' (고정)':''):JSON.stringify(d);for(const d of details){if(d.target_table==='schedule_months'&&d.before_data?.use_custom_summary===d.after_data?.use_custom_summary)continue;body.textContent+='\n'+[d.work_date,d.employee_name,d.operation,describe(d.before_data),'→',describe(d.after_data)].filter(Boolean).join(' ')}box.dataset.loaded='1'}catch{body.textContent='상세 조회 실패'}}}if(log.length===30){$('older').hidden=false;$('older').onclick=()=>audit(login,log.at(-1).id)}}catch{list.textContent='로그를 불러올 수 없습니다.'}}
+$('logoutBtn').onclick=async()=>{if(!profile||busy)return;drawer.close();lock(true,'로그아웃 중…');try{await renew();if(auth)await request('/auth/v1/logout?scope=local',{},auth.access_token)}catch(e){if(e.status!==401){lock(false);alert('로그아웃 요청에 실패했습니다. 다시 시도하세요.');return}}setAuth(null);profile=null;chosen=null;pinMode=false;customDrafts.clear();customDraftBases.clear();controls();render();lock(false)};
+$('loginBtn').onclick=()=>{if(profile||busy)return;openBox('로그인','<form id="loginForm"><label>아이디<input id="loginId" autocomplete="username" autocapitalize="none" maxlength="40" required pattern="[A-Za-z0-9_]{2,40}"></label><label>비밀번호<input id="loginPw" type="password" autocomplete="current-password" required></label><div id="authError" class="error" role="alert"></div><button class="primary">로그인</button></form>');$('loginId').focus();$('loginForm').onsubmit=async e=>{e.preventDefault();if(busy)return;const login=$('loginId').value.trim().toLowerCase();lock(true,'로그인 중…');try{const result=await request('/functions/v1/baris-login',{login,password:$('loginPw').value});setAuth(result);profile=await rpc('me');if(!profile)throw Error('inactive');modal.close();await load();lock(false)}catch(err){setAuth(null);profile=null;controls();lock(false);$('loginPw').value='';$('authError').textContent=err.status===429?'잠시 후 다시 시도해 주세요.':err.status===400?'아이디 또는 비밀번호를 확인하세요.':'로그인할 수 없습니다. 계정과 연결을 확인하세요.';$('loginPw').focus()}}};
+const actionNames={INITIAL_ACCOUNTS:'초기 계정 등록',INITIAL_EMPLOYEES:'초기 직원 등록',IMAGE_EXPORT:'이미지 다운로드',SCHEDULE_CREATE:'일정 추가',SCHEDULE_UPDATE:'일정 변경',SCHEDULE_DELETE:'일정 삭제',SCHEDULE_EDIT:'날짜 편집',SCHEDULE_FIX:'고정',SCHEDULE_UNFIX:'고정 해제',SCHEDULE_SWAP:'일정 교체',SCHEDULE_BULK_ASSIGN:'일괄 배정',SCHEDULE_RANDOM_ASSIGN:'랜덤 배정',SCHEDULE_EMPLOYEE_DELETE:'직원별 일정 삭제',SCHEDULE_MONTH_DELETE:'월 전체 삭제',EXCEL_IMPORT:'엑셀 업로드',EXCEL_EXPORT:'엑셀 다운로드',EMPLOYEE_CREATE:'직원 추가·복원',EMPLOYEE_DELETE:'직원 삭제',MONTHLY_OFF_LIMIT_UPDATE:'휴무 한도 변경',SUMMARY_CUSTOM_UPDATE:'커스텀 집계 수정',SUMMARY_CUSTOM_ENABLE:'커스텀 집계 활성화',SUMMARY_CUSTOM_DISABLE:'커스텀 집계 해제',LOGIN_SUCCESS:'로그인 성공',SESSION_ENDED:'세션 종료',LOGIN_FAIL:'로그인 실패'};
+const drawer=$('drawer'),historyView=$('historyView');
+let logSeq=0,logIndex=0,logFilters={},showSessions=false;
+const stamp=value=>value?new Date(value).toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}):'—';
+function controls(){
+ document.body.classList.toggle('manager',manager());document.body.classList.toggle('owner',profile?.role==='ROOT');document.body.classList.toggle('writer',!!profile);
+ $('menuOpen').hidden=!profile;$('loginBtn').hidden=!!profile;$('viewTabs').hidden=$('sideViews').hidden=!manager();
+ $('accountName').textContent=profile?.login_id||'';$('accountRole').textContent=({ROOT:'최고 관리자',ADMIN:'관리자',USER:'사용자'})[profile?.role]||'';$('signedAt').textContent=stamp(profile?.signed_in_at);
+ $('historyKinds').hidden=profile?.role!=='ROOT';
+ if(!profile&&drawer.open)drawer.close();
+ if(!manager()||(showSessions&&profile?.role!=='ROOT')){switchView('schedule');showSessions=false;$('logForm').reset();logFilters={}}
+}
+function switchView(view){
+ const show=view==='history'&&manager();if(drawer.open)drawer.close();
+ historyView.hidden=!show;$('scheduleView').hidden=show;
+ document.querySelectorAll('[data-view]').forEach(b=>{if(b.dataset.view===(show?'history':'schedule'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ logSeq++;$('historyGrid').replaceChildren();$('logStatus').textContent='';$('logPage').textContent='';
+ if(show)setKind(false)
+}
+$('menuOpen').onclick=()=>{if(profile&&!busy)drawer.showModal()};$('drawerClose').onclick=()=>drawer.close();
+drawer.onclick=e=>{if(e.target===drawer&&e.clientX>=drawer.getBoundingClientRect().right)drawer.close()};
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+function setKind(sessions){
+ showSessions=sessions&&profile?.role==='ROOT';$('activityBtn').setAttribute('aria-pressed',String(!showSessions));$('sessionsBtn').setAttribute('aria-pressed',String(showSessions));
+ $('logQ').placeholder=showSessions?'계정, IP, 기기':'계정, 직원, 대상 월';
+ const choices=$('logType');choices.replaceChildren(new Option('전체',''));
+ for(const [key,label] of Object.entries(actionNames))if((/^(LOGIN_|SESSION_|LOGOUT)/.test(key))===showSessions&&(profile.role==='ROOT'||!key.includes('ACCOUNT')))choices.add(new Option(label,key));
+ clearFilters()
+}
+function clearFilters(){$('logForm').reset();$('logTo').setCustomValidity('');queryLogs()}
+function queryLogs(){logFilters={sessions:showSessions,start:$('logFrom').value||null,end:$('logTo').value||null,q:$('logQ').value.trim(),action:$('logType').value};loadLogs(0)}
+$('logForm').onsubmit=e=>{e.preventDefault();const end=$('logTo');if(end.value&&$('logFrom').value>end.value){end.setCustomValidity('종료일은 시작일과 같거나 늦어야 합니다.');end.reportValidity();return}queryLogs()};
+$('logForm').oninput=()=>$('logTo').setCustomValidity('');$('logClear').onclick=clearFilters;
+$('activityBtn').onclick=()=>setKind(false);$('sessionsBtn').onclick=()=>setKind(true);
+$('logPrev').onclick=()=>loadLogs(logIndex-1);$('logNext').onclick=()=>loadLogs(logIndex+1);
+function logNode(tag,text,cls){const el=document.createElement(tag);el.textContent=text??'—';if(cls)el.className=cls;return el}
+function describeLog(v){
+ if(!v)return '없음';
+ if(v.shift_type)return (types[codes.indexOf(v.shift_type)]||v.shift_type)+(v.is_fixed?' · 고정':'');
+ if('open_count' in v)return '오픈 '+v.open_count+' · 마감 '+v.close_count+' · 휴무 '+v.off_count;
+ if('use_custom_summary' in v)return '커스텀 집계 '+(v.use_custom_summary?'사용':'해제');
+ const items=[];if(v.name||v.login_id)items.push(v.name||v.login_id);if(v.role)items.push(v.role);if('is_active' in v)items.push(v.is_active?'활성':'비활성');if('max_off_days' in v)items.push('휴무 한도 '+(v.max_off_days==null?'제한 없음':v.max_off_days+'일'));return items.join(' · ')||'기록 있음'
+}
+async function toggleLog(r,button,detail,seq){
+ detail.hidden=!detail.hidden;button.textContent=detail.hidden?'상세':'접기';button.setAttribute('aria-expanded',String(!detail.hidden));if(detail.hidden||detail.dataset.loaded)return;
+ detail.textContent='조회 중…';button.disabled=true;
+ try{const data=showSessions?[]:await rpc('history',{p_filters:{id:r.id}});if(seq!==logSeq||!manager())return;
+ detail.textContent=[r.result,r.ip,r.device,r.client].filter(Boolean).join(' · ')||'세부 정보 없음';
+ for(const d of data){const line=logNode('div','','changeLine'),op=({INSERT:'추가',UPDATE:'수정',DELETE:'삭제'})[d.op]||d.op;
+ line.append(logNode('strong',[d.day,d.name,op].filter(Boolean).join(' · ')),logNode('span',describeLog(d.old)),logNode('span','→'),logNode('span',describeLog(d.new)));detail.append(line)}detail.dataset.loaded='1'
+ }catch{detail.textContent='상세 조회에 실패했습니다. 접었다가 다시 시도해 주세요.'}finally{button.disabled=false}
+}
+async function loadLogs(page){
+ if(!manager()||historyView.hidden)return;const seq=++logSeq,grid=$('historyGrid'),status=$('logStatus');grid.replaceChildren();$('logPrev').disabled=$('logNext').disabled=true;$('logPage').textContent='';status.textContent='조회 중…';
+ try{const {total,rows}=await rpc('history',{p_filters:{...logFilters,page}});if(seq!==logSeq||!manager())return;
+ logIndex=page;status.textContent=total?'총 '+total.toLocaleString()+'건':'조회 결과가 없습니다.';$('logPage').textContent=(page+1)+' / '+Math.max(1,Math.ceil(total/20));$('logPrev').disabled=!page;$('logNext').disabled=(page+1)*20>=total;if(!rows.length)return;
+ const labels=['일시 (한국 시간)','계정','실행 기능',showSessions?'결과':'대상 월',showSessions?'IP 주소':'직원','기기','상세'];
+ const head=logNode('div','','logRow logHead');for(const label of labels)head.append(logNode('span',label));grid.append(head);
+ for(const r of rows){const line=logNode('div','','logRow'),detail=logNode('div','','logDetail'),button=logNode('button','상세');detail.hidden=true;button.setAttribute('aria-expanded','false');button.onclick=()=>toggleLog(r,button,detail,seq);
+ const [dayText,clock]=stamp(r.created_at).split(' '),when=logNode('time',dayText);when.append(logNode('small',clock));
+ const target=logNode('span',showSessions?r.result:r.target?.slice(0,7),'target'),names=logNode('span',showSessions?r.ip:r.names,'names'),device=logNode('span',r.device,'device');[target,names,device].forEach((n,i)=>n.dataset.label=labels[3+i]);
+ line.append(when,logNode('span',r.login_id,'actor'),logNode('b',actionNames[r.action]||r.action,/DELETE|FAIL/.test(r.action)?'removed':''),target,names,device,button);grid.append(line,detail)}
+ }catch(e){if(seq===logSeq)status.textContent=e.status===403?'조회 권한이 없습니다.':'이력을 불러오지 못했습니다. 다시 조회해 주세요.'}
+}
 controls();refresh();
 </script></body></html>

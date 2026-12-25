@@ -60,7 +60,7 @@ body.busy:not(.initializing) #cloudState:not(:empty){animation:statusAppear .01s
 @media(max-width:720px){#accountBar{right:3%}#accountBar button{width:92px;height:44px;min-height:44px;padding:5px 7px;gap:5px;font-size:13px}#headerLogout{gap:5px!important}#headerAccount{font-size:13px}#headerLogout small{font-size:10px}#accountBar svg{width:15px;height:15px}#menuSlot{flex-basis:38px;width:38px;height:38px}#menuOpen{width:38px;height:38px}#brand{gap:8px}#brand .logo{font-size:clamp(24px,7.5vw,38px);max-width:none}}
 </style><style>
 :root{--paper:#fffef9;--edge:#d7ddcf;--ink:#354534;--accent:#41583d}
-html{scrollbar-gutter:stable}body #scheduleView .nav{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:12px 0;position:relative;top:auto}#month{cursor:pointer;margin:0 10px 0 0;width:auto;flex:none}#month:after{content:'⌄'!important;font:16px sans-serif;margin-left:7px}.modes,.quickDates,.yearLine{display:flex;align-items:center;gap:5px}.modes{margin-left:auto}.modes [aria-pressed=true],body #bulk,#months .primary{background:var(--accent)!important;color:white!important;border-color:transparent!important}#findDay{display:grid;place-items:center;padding:9px}
+html{scrollbar-gutter:stable}body #scheduleView .nav{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:12px 0;position:relative;top:auto}#month{cursor:pointer;margin:0 10px 0 0;width:auto;flex:none}#scheduleView .nav #month:after{content:none!important;display:none!important}#scheduleView .nav #month{display:inline-flex;align-items:center;gap:5px;min-height:40px;margin-right:4px}#month .monthChevron{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}#picker .yearLine select{flex:1;min-width:0;font-size:16px;font-weight:600;text-align:center}#picker .yearLine button{display:grid;place-items:center;width:44px;padding:0}#picker .yearLine svg{fill:none;stroke:currentColor}#scheduleView .nav button:disabled{opacity:.38;cursor:default}@media(max-width:760px){#scheduleView .nav #month{gap:2px;margin-right:0}#month .monthChevron{width:16px;height:16px}}.modes,.quickDates,.yearLine{display:flex;align-items:center;gap:5px}.modes{margin-left:auto}.modes [aria-pressed=true],body #bulk,#months .primary{background:var(--accent)!important;color:white!important;border-color:transparent!important}#findDay{display:grid;place-items:center;padding:9px}
 #scheduleView .panel:has(.tools){overflow:visible}body.writer #scheduleView .tools{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'types bulk files' 'people people people';gap:7px;position:sticky;top:0;z-index:10;background:var(--paper);border:1px solid var(--edge);border-radius:12px;padding:9px;margin:0 0 10px;overflow:visible;align-items:center}
 #scheduleView #legend{grid-area:types;display:flex;align-items:center;gap:6px}#legend .muted,#hint{display:none}#scheduleView #people{grid-area:people;min-width:0;max-width:100%;overflow-x:auto;display:flex;gap:6px}#scheduleView .manageActions{grid-area:bulk}#scheduleView .files{grid-area:files;display:flex;gap:6px;overflow:visible}#scheduleView .files,#scheduleView .manageActions,#scheduleView #people,#scheduleView #legend{position:static;margin:0;width:auto;transform:none;padding:0;background:none;border:none;box-shadow:none}
 #scheduleView .files details{position:relative}summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;white-space:nowrap;border:1px solid var(--edge);background:var(--paper);color:var(--ink);border-radius:8px;min-height:38px;padding:0 12px;font-size:14px;font-weight:600}summary::-webkit-details-marker{display:none}details[open] summary,summary:hover{box-shadow:0 0 0 2px #879a8070}.files details>div{position:absolute;right:0;top:calc(100% + 6px);padding:5px;background:var(--paper);border:1px solid var(--edge);border-radius:12px;box-shadow:0 8px 28px #1b2a2326;z-index:25;width:176px}body #scheduleView .files details button{width:100%;display:flex;justify-content:flex-start;background:transparent;color:var(--ink);padding:10px;font-size:14px;gap:8px;border:none;box-shadow:none}body #scheduleView .files details button:hover{background:#8b9c8126}body #scheduleView .files #clearMonth{color:#ad4040}
@@ -123,7 +123,7 @@ html body #modal .assignTabs{display:flex;gap:4px;border-radius:12px;background:
 <div id="historyGrid"></div></section>
 <div id="scheduleView">
 <div class="nav"><h1 id="month"></h1><button id="prev" aria-label="이전 달"></button><button id="now">오늘</button><button id="next" aria-label="다음 달"></button>
-<form class="flex right" style="margin-top:0" id="search"><input type="date" id="date" aria-label="날짜 검색" min="1900-01-01" max="9999-12-31" required><button>날짜 이동</button></form></div>
+<form class="flex right" style="margin-top:0" id="search"><input type="date" id="date" aria-label="날짜 검색" required><button>날짜 이동</button></form></div>
 <section class="panel">
 <div class="tools"><div class="people" id="people"></div><div class="manageActions" role="group" aria-label="근무 관리"><button class="plain" id="manage">직원 관리</button><button class="plain" id="bulk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/></svg>근무 배정</button><button class="plain" id="clearMonth"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>근무 삭제</button></div><div class="files" role="group" aria-label="일정표 파일 관리"><button id="png"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="2"/><path d="m4 19 6-6 3 3 4-5 4 5"/></svg>이미지 다운로드</button><button id="upload"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 16V3m-5 5 5-5 5 5"/></svg>엑셀 업로드</button><input type="file" hidden id="xlsx" accept=".xlsx"><button id="excel">엑셀 다운로드</button></div><div class="legend" id="legend"></div></div>
 <div id="grid"></div><p class="muted" id="hint"></p></section>
@@ -164,8 +164,18 @@ for(const m of [current,...adj])for(const s of m.schedules){const id=people.get(
 for(const s of current.monthly_settings){const p=people.get(s.employee_id);if(p)p.offLimits[current.month.slice(0,7)]=s.max_off_days}
 for(const s of current.custom_summaries){const p=people.get(s.employee_id);if(p)values[p.id]=[s.open_count,s.close_count,s.off_count]}
 data.seq=ids.size+1;return {data,config:{enabled:current.use_custom_summary,values}}}
+const calendarYear=new Date().getFullYear(),firstYear=calendarYear-10,lastYear=calendarYear+10;
+const rangeStart=firstYear+'-01-01',rangeEnd=lastYear+'-12-31';
+$('date').min=rangeStart;$('date').max=rangeEnd;
+function weekTarget(n){
+ const d=dateOf(focus),edge=n<0?rangeStart:rangeEnd;
+ const bound=dateOf(edge),delta=n<0?-d.getDay():6-d.getDay();
+ const end=new Date(d);end.setDate(end.getDate()+delta);
+ if(n<0?end<=bound:end>=bound)return null;
+ d.setDate(d.getDate()+n*7);return key(d)<rangeStart||key(d)>rangeEnd?edge:key(d)
+}
 const getMonth=m=>rpc('get_month',{p_month:m+'-01'});
-async function load(k=focus){let m=k.slice(0,7),d=dateOf(m+'-01');let months=[m];for(const i of [-1,1]){let t=new Date(d);t.setMonth(d.getMonth()+i);if(t.getFullYear()>=1900&&t.getFullYear()<=9999)months.push(key(t).slice(0,7))}
+async function load(k=focus){let m=k.slice(0,7),d=dateOf(m+'-01');let months=[m];for(const i of [-1,1]){let t=new Date(d);t.setMonth(d.getMonth()+i);if(t.getFullYear()>=firstYear&&t.getFullYear()<=lastYear)months.push(key(t).slice(0,7))}
 const [cur,...adj]=await Promise.all(months.map(getMonth));const {data,config}=convert(cur,adj);if(!data.staff.some(p=>!p.removed&&p.id===chosen))chosen=null;if(customDraftBases.has(m)&&customDraftBases.get(m)!==cur.version){clearCustomDraft(m);informUser('일정이나 직원 정보가 변경되어 작성 중인 집계를 적용하지 않았습니다. 최신 내용을 확인해 주세요.')}db=data;base=structuredClone(data);version=cur.version;conf=config;focus=k;month=m;ready=true;controls();render()}
 async function refresh(k=focus){if(busy)return;lock(true,'불러오는 중…');try{await renew();profile=auth?await rpc('me'):null;if(!profile&&auth)setAuth(null);await load(k);lock(false)}catch(e){if(e.status===401){setAuth(null);profile=null}controls();ready=false;lock(false,'연결 실패 · 새로고침해 주세요')}}
 function syncView(){clearTimeout(reloadTimer);reloadTimer=setTimeout(()=>{if(!document.hidden&&!busy&&!modal.open&&!drawer.open&&!drag&&!swap&&!customDrafts.has(month)&&!document.activeElement?.matches('input,select'))refresh()},250)}
@@ -330,7 +340,7 @@ function loadHolidays(){
  }
 }
 function render(){
-$('month').textContent=title();$('date').value=focus;
+$('month').textContent=title();$('month').insertAdjacentHTML('beforeend','<svg class="monthChevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');$('date').value=focus;
 $('note').hidden=!!profile;$('note').textContent=profile?'':'일정을 편집하려면 로그인하세요.';
 const peopleScroll=$('people').scrollLeft;
 $('people').innerHTML=active().map(p=>'<button draggable="true" class="person '+(chosen===p.id?'on':'')+'" data-id="'+p.id+'" aria-pressed="'+(chosen===p.id)+'">'+icon(6)+esc(p.name)+'</button>').join('');
@@ -341,15 +351,15 @@ $('hint').textContent=chosen===null?'날짜를 눌러 편집하거나 근무 유
 let g=week.map(d=>'<div class="week">'+d+'</div>').join('');
 for(let i=1-first();i<=Math.ceil((first()+last())/7)*7-first();i++){
 let d=dateOf(day(1));d.setDate(i);let k=key(d),other=i<1||i>last();
-g+='<div data-key="'+k+'" class="day '+(other?'other ':'')+(k===today()?'today':k===focus?'found':'')+'"><button class="num" aria-label="'+k+(other||!profile?' 읽기 전용':' 근무 편집')+'" '+(!profile||other||d.getFullYear()<1900||d.getFullYear()>9999?'disabled':'')+'>'+d.getDate()+'</button>'+entries(k).map(([p,t])=>{
+g+='<div data-key="'+k+'" class="day '+(other?'other ':'')+(k===today()?'today':k===focus?'found':'')+'"><button class="num" aria-label="'+k+(other||!profile?' 읽기 전용':' 근무 편집')+'" '+(!profile||other||k<rangeStart||k>rangeEnd?'disabled':'')+'>'+d.getDate()+'</button>'+entries(k).map(([p,t])=>{
  const lock=pinned(k,p.id);
  return '<span draggable="'+(!!profile&&!other&&!lock)+'" data-staff="'+p.id+'" class="event s'+t+(lock?' pinned':'')+'" aria-label="'+esc(p.name)+' '+types[t]+(lock?' 고정':'')+'" '+(lock?'title="고정 일정 · 날짜 편집에서 해제"':'')+'>'+(lock?pinMark:icon(t))+esc(p.name)+'<b>'+types[t]+'</b>'+(!profile||other||lock?'':'<button class="remove" aria-label="'+k+' '+esc(p.name)+' '+types[t]+' 삭제" title="이 배정 삭제">×</button>')+'</span>'
 }).join('')+'</div>'}
 $('grid').innerHTML=g;updateCalendar();loadHolidays();$('people').scrollLeft=peopleScroll;$('totals').textContent=title()+' 근무 집계';
 renderCounts()
 }
-function go(k){if(k<'1900-01-01'||k>'9999-12-31')return;if(k.slice(0,7)!==month)return refresh(k);focus=k;month=k.slice(0,7);render()}
-function move(n){if((month==="9999-12"&&n>0)||(month==="1900-01"&&n<0))return;let d=dateOf(day(1));d.setMonth(d.getMonth()+n);go(key(d))}
+function go(k){if(k<rangeStart||k>rangeEnd)return;if(k.slice(0,7)!==month)return refresh(k);focus=k;month=k.slice(0,7);render()}
+function move(n){let d=dateOf(day(1));d.setMonth(d.getMonth()+n);go(key(d))}
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('now').onclick=()=>go(today());
 $('search').onsubmit=e=>{e.preventDefault();go($('date').value)};
 $('legend').onclick=e=>{let b=e.target.closest('button');if(b){shift=+b.dataset.type;render()}};
@@ -840,6 +850,7 @@ function importError(message){
  $('ack').onclick=()=>modal.close()
 }
 async function previewImport({m,label,names,records,count}){
+ ensure(m>=rangeStart.slice(0,7)&&m<=rangeEnd.slice(0,7),firstYear+'년부터 '+lastYear+'년까지의 근무표만 불러올 수 있습니다.');
  const current=await getMonth(m),db=convert(current).data;if(m===month&&current.version!==version){await refresh();informUser('다른 사용자가 먼저 변경했습니다. 최신 일정을 확인하고 파일을 다시 선택하세요.');return}const pinned=(k,id)=>!!db.pins?.[k]?.[id];
  const next=JSON.parse(JSON.stringify(db)),lookup=new Map(next.staff.map(p=>[p.name,p]));
  let pinCount=0,oldPins=0;let added=[],old=0,removed=0,changed=0,fresh=0;
@@ -1097,17 +1108,21 @@ document.body.insertAdjacentHTML('beforeend','<div role="status" id="feedback"><
 $('picker').append($('search'));
 function pick(byMonth){
  const box=$('months'); box.hidden=!byMonth;$('search').hidden=byMonth;$('date').value=focus;
- if(byMonth){box.innerHTML='<div class="yearLine"><button aria-label="이전 해">‹</button><input type="number" aria-label="연도" min="1900" max="9999" required value="'+month.slice(0,4)+'"><button aria-label="다음 해">›</button></div>';
- const year=box.querySelector('input');year.previousSibling.onclick=()=>year.stepDown();year.nextSibling.onclick=()=>year.stepUp();
+ if(byMonth){box.innerHTML='<div class="yearLine"><button aria-label="이전 해">'+icon(3)+'</button><select aria-label="연도"></select><button aria-label="다음 해">'+icon(4)+'</button></div>';
+ const year=box.querySelector('select');for(let y=firstYear;y<=lastYear;y++)year.add(new Option(y+'년',String(y)));
+ year.value=month.slice(0,4);
+ function yearState(){year.previousSibling.disabled=+year.value===firstYear;year.nextSibling.disabled=+year.value===lastYear;for(const b of box.querySelectorAll(':scope > button'))b.classList.toggle('primary',year.value===month.slice(0,4)&&parseInt(b.textContent,10)===+month.slice(5))}
+ year.onchange=yearState;year.previousSibling.onclick=()=>{year.selectedIndex--;yearState()};year.nextSibling.onclick=()=>{year.selectedIndex++;yearState()};yearState();
  for(let i=1;i<=12;i++){const b=logNode('button',i+'월');b.classList.toggle('primary',i===+month.slice(5));b.onclick=()=>{if(year.reportValidity()){$('picker').close();go(Number(year.value)+'-'+String(i).padStart(2,'0')+'-01')}};box.append(b)}}
  $('picker').querySelector('strong').lastChild.textContent=byMonth?'연월 선택':'날짜 선택';$('picker').showModal()
 }
 $('findDay').onclick=()=>pick(false);$('month').tabIndex=0;$('month').setAttribute('role','button');$('month').setAttribute('aria-haspopup','dialog');$('month').onclick=()=>pick(true);$('month').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pick(true)}};
 $('search').onsubmit=e=>{e.preventDefault();$('picker').close();go($('date').value)};
-function stepCalendar(n){if(busy)return;if(!weekly)return move(n);let d=dateOf(focus);d.setDate(d.getDate()+7*n);if(d.getFullYear()>=1900&&d.getFullYear()<=9999)go(key(d))}
+function stepCalendar(n){if(busy)return;if(!weekly)return move(n);const k=weekTarget(n);if(k)go(k)}
 $('prev').onclick=()=>stepCalendar(-1);$('next').onclick=()=>stepCalendar(1);
 $('monthly').onclick=()=>{weekly=false;render()};$('weekly').onclick=()=>{weekly=true;render()};
 function updateCalendar(){
+ $('prev').disabled=weekly?!weekTarget(-1):month===rangeStart.slice(0,7);$('next').disabled=weekly?!weekTarget(1):month===rangeEnd.slice(0,7);
  $('monthly').setAttribute('aria-pressed',!weekly);$('weekly').setAttribute('aria-pressed',weekly);
  $('prev').setAttribute('aria-label',weekly?'이전 주':'이전 달');$('next').setAttribute('aria-label',weekly?'다음 주':'다음 달');
  grid.classList.toggle('weekList',weekly);if(!weekly)return;

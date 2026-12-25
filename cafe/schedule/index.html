@@ -128,6 +128,8 @@ html.night body #historyGrid .logRow b.redTag,html.night body #changesPanel .cha
 html.night body #logForm button.primary,html.night body #modal button.primary:not(:disabled),html.night body #scheduleView #bulk,html.night body #saveCounts{background:#486d51!important;color:white!important;border-color:#668971!important}html.night body #scheduleView .manageActions #clearMonth{border-color:#98605c!important;color:var(--night-red)!important}html.night body #feedback:not(:empty){background:#334c3d!important;color:#f4fff6!important;border:1px solid #779d83}
 html.night body #modal #edit .row:has(input[data-lock]:checked){border-color:#8cb2d3;background:#233844}html.night body #modal #edit .choices button[aria-pressed=true]:disabled{opacity:1}html.night body #modal #edit .choices button[aria-pressed=true]:not(.s0,.s1,.s2){color:#c4daca!important;box-shadow:inset 0 0 0 1px #93b49d!important;background:#34483b!important}
 @media(hover:hover){html.night body #viewTabs button:not([aria-current]):hover,html.night #drawer #sideViews button:not([aria-current]):hover,html.night body #historyGrid .logRow:not(.logHead):hover,html.night body #scheduleView .files details button:hover,html.night body #scheduleView #people button[aria-pressed=false]:hover{background:#32463b!important}}
+</style><style>
+html.night body #scheduleView #legend button[data-type] svg,html.night body #modal #bulkTypes button svg,html.night body #grid .event svg{color:inherit!important;stroke:currentColor!important}html.night body :is(#legend,#bulkTypes) button:is(.s1,.s2) svg,html.night body #grid .event:is(.s1,.s2):not(.pinned) svg{fill:currentColor!important}html.night body #modal input::placeholder{color:#b8c7be!important;opacity:1}html.night body #modal #forecast .offMax{color:#becdc3!important}html.night body #modal #forecast .offExact{color:var(--exact)!important}html.night body #modal #forecast .offOver{color:var(--over)!important}
 </style></head><body class="initializing">
 <header><div id="brand"><span id="menuSlot"><button id="menuOpen" aria-label="메뉴 열기" aria-controls="drawer" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button></span><span class="logo">Baris Lab</span></div>
 <nav id="accountBar" aria-label="계정 관리"><button type="button" id="loginBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m11-9h6v18h-6"/></svg>로그인</button><button type="button" id="headerLogout" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6 18q6-7 12 0"/></svg><span class="accountCopy"><b id="headerAccount"></b><small>로그아웃</small></span></button></nav></header>
@@ -1076,6 +1078,7 @@ function controls(){
  if(!manager()||(showSessions&&profile?.role!=='ROOT')){switchView('schedule');showSessions=false;$('logForm').reset();logFilters={}}
 }
 function switchView(view){
+ clearShiftPrompt();
  const show=view==='history'&&manager();if(drawer.open)drawer.close();
  historyView.hidden=!show;$('scheduleView').hidden=show;
  document.querySelectorAll('[data-view]').forEach(b=>{if(b.dataset.view===(show?'history':'schedule'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});

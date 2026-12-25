@@ -106,6 +106,8 @@ html body #modal .assignTabs{display:flex;gap:4px;border-radius:12px;background:
 </style><style>
 html body #scheduleView #people .person[aria-pressed=true]{background:#34583f!important;color:#fff!important;border-color:#264631!important;box-shadow:inset 0 0 0 1px #ffffff30!important;font-weight:700}html.night body #scheduleView #people .person[aria-pressed=true]{background:#c6e5b9!important;color:#193624!important;border-color:#c6e5b9!important}html body #scheduleView #people .person[aria-pressed=true] svg{stroke:currentColor;stroke-width:2.6;opacity:1}#grid .day:not(.other) .num:not(:disabled){cursor:pointer}#grid .day .num:not(:disabled):hover{box-shadow:inset 0 0 0 1.5px currentColor}
 @media(max-width:760px){body #scheduleView .nav #prev{margin-left:auto}}
+</style><style>
+html body #scheduleView #legend button[data-type][aria-pressed=false]{box-shadow:none!important;outline:none;border-color:transparent}html body #scheduleView #legend button[data-type][aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor!important}html body #scheduleView #legend button[data-type]:focus-visible{outline:2px solid var(--ring);outline-offset:2px}#feedback:not(:empty){text-align:center;box-sizing:border-box;word-break:keep-all}
 </style></head><body class="initializing">
 <header><div id="brand"><span id="menuSlot"><button id="menuOpen" aria-label="메뉴 열기" aria-controls="drawer" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button></span><span class="logo">Baris Lab</span></div>
 <nav id="accountBar" aria-label="계정 관리"><button type="button" id="loginBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m11-9h6v18h-6"/></svg>로그인</button><button type="button" id="headerLogout" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6 18q6-7 12 0"/></svg><span class="accountCopy"><b id="headerAccount"></b><small>로그아웃</small></span></button></nav></header>
@@ -143,7 +145,7 @@ const pad=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+pad(d.getMonth
 
 
 
-let focus=today(),month=focus.slice(0,7),shift=0,chosen=null,drag=null;
+let focus=today(),month=focus.slice(0,7),shift=null,chosen=null,drag=null;
 const active=()=>db.staff.filter(p=>!p.removed),day=n=>month+'-'+pad(n),dateOf=k=>new Date(k+'T12:00:00'),first=()=>dateOf(day(1)).getDay(),last=()=>new Date(+month.slice(0,4),+month.slice(5),0).getDate(),title=()=>month.slice(0,4)+'년 '+Number(month.slice(5))+'월';
 let pinMode=false;
 const pinned=(k,id)=>db.days[k]?.[id]!=null&&db.pins?.[k]?.[id]===true;
@@ -350,7 +352,7 @@ $('people').innerHTML=active().map(p=>'<button draggable="true" class="person '+
 $('legend').innerHTML='<span class="muted">근무 유형</span>'+types.map((s,i)=>'<button data-type="'+i+'" aria-pressed="'+(shift===i)+'" class="s'+i+(shift===i?' on':'')+'">'+icon(i)+s+'</button>').join('');
 $('legend').insertAdjacentHTML('beforeend','<label class="pinCheck" title="클릭하거나 끌어 배정할 일정을 고정합니다"><input type="checkbox" id="pinMode" '+(pinMode?'checked':'')+'>고정</label>');
 $('pinMode').onchange=e=>{pinMode=e.target.checked};
-$('hint').textContent=chosen===null?'날짜를 눌러 편집하거나 근무 유형을 고른 뒤 직원을 날짜에 끌어 놓으세요. 같은 날 두 일정을 끌어 맞바꾸고, ×로 개별 삭제할 수 있어요.':db.staff.find(p=>p.id===chosen).name+' · '+types[shift]+' — 빈 공간을 누르면 배정되고 날짜 숫자를 누르면 편집창이 열립니다. 직원 이름을 다시 누르면 선택이 해제됩니다.';
+$('hint').textContent=chosen===null?'날짜를 눌러 편집하거나 근무 유형을 고른 뒤 직원을 날짜에 끌어 놓으세요. 같은 날 두 일정을 끌어 맞바꾸고, ×로 개별 삭제할 수 있어요.':db.staff.find(p=>p.id===chosen).name+' · '+(types[shift]??'근무 유형 미선택')+' — 빈 공간을 누르면 배정되고 날짜 숫자를 누르면 편집창이 열립니다. 직원 이름을 다시 누르면 선택이 해제됩니다.';
 let g=week.map(d=>'<div class="week">'+d+'</div>').join('');
 for(let i=1-first();i<=Math.ceil((first()+last())/7)*7-first();i++){
 let d=dateOf(day(1));d.setDate(i);let k=key(d),other=i<1||i>last();
@@ -365,8 +367,11 @@ function go(k){if(k<rangeStart||k>rangeEnd)return;if(k.slice(0,7)!==month)return
 function move(n){let d=dateOf(day(1));d.setMonth(d.getMonth()+n);go(key(d))}
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('now').onclick=()=>go(today());
 
-$('legend').onclick=e=>{let b=e.target.closest('button');if(b){shift=+b.dataset.type;render()}};
-$('people').onclick=e=>{let b=e.target.closest('button');if(b){let id=+b.dataset.id;chosen=chosen===id?null:id;render()}};
+const shiftPrompt='배정하려면 오픈, 마감, 휴무 중 하나를 선택해 주세요.';
+function needsShift(){if(shift!==null)return false;notice(shiftPrompt);return true}
+function clearShiftPrompt(){if($('feedback').textContent===shiftPrompt){clearTimeout(toastTimer);$('feedback').textContent=''}}
+$('legend').onclick=e=>{const b=e.target.closest('button[data-type]');if(!b)return;const type=Number(b.dataset.type);shift=shift===type?null:type;clearShiftPrompt();render()};
+$('people').onclick=e=>{let b=e.target.closest('button');if(b){let id=+b.dataset.id;chosen=chosen===id?null:id;render();if(chosen!==null)needsShift();else clearShiftPrompt()}};
 $('people').addEventListener('wheel',e=>{
  const row=e.currentTarget;
  if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>0||row.scrollWidth<=row.clientWidth)return;
@@ -374,7 +379,7 @@ $('people').addEventListener('wheel',e=>{
  const next=Math.max(0,Math.min(row.scrollWidth-row.clientWidth,row.scrollLeft+d));
  if(next!==row.scrollLeft){row.scrollLeft=next;e.preventDefault()}
 },{passive:false});
-$('people').ondragstart=e=>{drag=+e.target.closest('button').dataset.id;e.dataTransfer.setData('text/plain',String(drag));e.dataTransfer.effectAllowed='copy'};
+$('people').ondragstart=e=>{if(needsShift()){e.preventDefault();clean();return}drag=+e.target.closest('button').dataset.id;e.dataTransfer.setData('text/plain',String(drag));e.dataTransfer.effectAllowed='copy'};
 const grid=$('grid');
 let swap=null;
 function clean(){
@@ -403,7 +408,7 @@ grid.ondragover=e=>{
  if(target){e.preventDefault();e.dataTransfer.dropEffect=swap?'move':'copy';target.classList.add('over')}
 };
 grid.ondragleave=e=>{if(!grid.contains(e.relatedTarget))grid.querySelector('.over')?.classList.remove('over')};
-function assign(k,id){if(pinned(k,id)){informUser('고정 일정입니다. 직원 선택을 해제하고 날짜 편집에서 고정을 풀어 주세요.');return}setPin(db,k,id,pinMode);focus=k;month=k.slice(0,7);(db.days[k]??={})[id]=shift;save()}
+function assign(k,id){if(needsShift())return;if(pinned(k,id)){informUser('고정 일정입니다. 직원 선택을 해제하고 날짜 편집에서 고정을 풀어 주세요.');return}setPin(db,k,id,pinMode);focus=k;month=k.slice(0,7);(db.days[k]??={})[id]=shift;save()}
 grid.ondrop=e=>{
  e.preventDefault();
  const target=targetFor(e);
@@ -423,6 +428,7 @@ if(e.target.closest('.remove')){
  const id=e.target.closest('.event').dataset.staff;if(pinned(k,id))return;delete db.days[k][id];save();return
 }
 if(chosen!==null&&e.target===b)return assign(k,chosen);
+clearShiftPrompt();
 go(k);let locks={...db.pins?.[k]},draft={...db.days[k]},list=db.staff.filter(p=>!p.removed||draft[p.id]!=null);
 openBox(title()+' '+Number(k.slice(-2))+'일 ('+week[dateOf(k).getDay()]+')','<p class="muted">직원별로 근무 유형을 선택하세요.</p><div id="edit"></div><div class="actions flex"><button id="cancel">취소</button><button class="primary" id="apply">저장</button></div>');
 function draw(){
@@ -1034,7 +1040,7 @@ $('png').onclick=async()=>{
    openBox('이미지 저장 실패','<p>이미지를 만들지 못했습니다. 브라우저를 새로고침한 후 다시 시도해 주세요.</p>')
  }finally{button.disabled=false}
 };
-async function signOut(){if(!profile||busy)return;if(drawer.open)drawer.close();lock(true,'로그아웃 중…');try{await renew();if(auth)await request('/auth/v1/logout?scope=local',{},auth.access_token)}catch(e){if(e.status!==401){lock(false);informUser('로그아웃 요청에 실패했습니다. 다시 시도하세요.');return}}setAuth(null);profile=null;chosen=null;pinMode=false;customDrafts.clear();customDraftBases.clear();controls();render();lock(false)}
+async function signOut(){if(!profile||busy)return;if(drawer.open)drawer.close();lock(true,'로그아웃 중…');try{await renew();if(auth)await request('/auth/v1/logout?scope=local',{},auth.access_token)}catch(e){if(e.status!==401){lock(false);informUser('로그아웃 요청에 실패했습니다. 다시 시도하세요.');return}}setAuth(null);profile=null;chosen=null;shift=null;pinMode=false;customDrafts.clear();customDraftBases.clear();controls();render();lock(false)}
 $('logoutBtn').onclick=$('headerLogout').onclick=signOut;
 $('loginBtn').onclick=()=>{if(profile||busy)return;openBox('로그인','<form id="loginForm"><label>아이디<input id="loginId" autocomplete="username" autocapitalize="none" maxlength="40" required pattern="[A-Za-z0-9_]{2,40}"></label><label>비밀번호<input id="loginPw" type="password" autocomplete="current-password" required></label><div id="authError" class="error" role="alert"></div><button class="primary">로그인</button></form>');$('loginId').focus();$('loginForm').onsubmit=async e=>{e.preventDefault();if(busy)return;const login=$('loginId').value.trim().toLowerCase();lock(true,'로그인 중…');try{const result=await request('/functions/v1/baris-login',{login,password:$('loginPw').value});setAuth(result);profile=await rpc('me');if(!profile)throw Error('inactive');await load();lock(false);modal.close()}catch(err){setAuth(null);profile=null;controls();lock(false);$('loginPw').value='';$('authError').textContent=err.status===429?'잠시 후 다시 시도해 주세요.':err.status===400?'아이디 또는 비밀번호를 확인하세요.':'로그인할 수 없습니다. 계정과 연결을 확인하세요.';$('loginPw').focus()}}};
 const actionNames={INITIAL_ACCOUNTS:'초기 계정 등록',INITIAL_EMPLOYEES:'초기 직원 등록',IMAGE_EXPORT:'이미지 다운로드',SCHEDULE_CREATE:'일정 추가',SCHEDULE_UPDATE:'일정 변경',SCHEDULE_DELETE:'일정 삭제',SCHEDULE_EDIT:'날짜 편집',SCHEDULE_FIX:'고정',SCHEDULE_UNFIX:'고정 해제',SCHEDULE_SWAP:'일정 교체',SCHEDULE_BULK_ASSIGN:'일괄 배정',SCHEDULE_RANDOM_ASSIGN:'랜덤 배정',SCHEDULE_EMPLOYEE_DELETE:'직원별 일정 삭제',SCHEDULE_MONTH_DELETE:'월 전체 삭제',EXCEL_IMPORT:'엑셀 업로드',EXCEL_EXPORT:'엑셀 다운로드',EMPLOYEE_CREATE:'직원 추가·복원',EMPLOYEE_DELETE:'직원 삭제',MONTHLY_OFF_LIMIT_UPDATE:'휴무 한도 변경',SUMMARY_CUSTOM_UPDATE:'커스텀 집계 수정',SUMMARY_CUSTOM_ENABLE:'커스텀 집계 활성화',SUMMARY_CUSTOM_DISABLE:'커스텀 집계 해제',LOGIN_SUCCESS:'로그인 성공',SESSION_ENDED:'세션 종료',LOGIN_FAIL:'로그인 실패'};

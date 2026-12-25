@@ -108,6 +108,26 @@ html body #scheduleView #people .person[aria-pressed=true]{background:#34583f!im
 @media(max-width:760px){body #scheduleView .nav #prev{margin-left:auto}}
 </style><style>
 html body #scheduleView #legend button[data-type][aria-pressed=false]{box-shadow:none!important;outline:none;border-color:transparent}html body #scheduleView #legend button[data-type][aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor!important}html body #scheduleView #legend button[data-type]:focus-visible{outline:2px solid var(--ring);outline-offset:2px}#feedback:not(:empty){text-align:center;box-sizing:border-box;word-break:keep-all}
+</style><style>
+/* Keep the tab edge flush with the divider, including on touch screens. */
+html body #viewTabs button{border-radius:12px 12px 0 0!important;border-bottom:3px solid transparent!important;overflow:hidden}
+html body #viewTabs button[aria-current=page]{border-bottom-color:#465635!important}
+html.night{--selected-bg:#425f4d;--selected-text:#f4fff6;--highlight:#b6deba;--night-line:#486055;--night-panel:#293a31;--night-blue:#b1d5ff;--night-red:#ffb5af}
+html.night body #viewTabs button{background:transparent!important;color:#c9d6ce!important;border-bottom-color:transparent!important}
+html.night body #viewTabs button[aria-current=page]{background:#364e40!important;color:var(--selected-text)!important;border-bottom-color:var(--highlight)!important}
+html.night body #drawer #sideViews button,html.night #historyKinds button,html.night body #modal .assignTabs button,html.night body #scheduleView .modes button{border-radius:var(--r)!important}
+html.night body #drawer #sideViews button[aria-current=page],html.night body #historyKinds button[aria-pressed=true],html.night body #modal .assignTabs button[aria-pressed=true],html.night body #scheduleView .modes button[aria-pressed=true],html.night body #picker #months button.primary{background:var(--selected-bg)!important;color:var(--selected-text)!important;box-shadow:inset 0 0 0 1px #82ad8c!important;border-color:transparent!important}
+html.night body #scheduleView #people button.person[aria-pressed=true]{background:var(--selected-bg)!important;color:var(--selected-text)!important;box-shadow:inset 0 0 0 1px var(--highlight)!important;border-color:transparent!important}
+html.night body #people button svg{opacity:.8;stroke:currentColor}html.night body #scheduleView #people .person[aria-pressed=true] svg{opacity:1;stroke:var(--highlight)}
+html.night body #scheduleView #legend button.s0,html.night body #modal :is(#bulkTypes,.choices) button.s0,html.night #grid .event.s0:not(.pinned){background:#493c26!important;color:#ffda92!important}
+html.night body #scheduleView #legend button.s1,html.night body #modal :is(#bulkTypes,.choices) button.s1,html.night #grid .event.s1:not(.pinned){background:#4b303a!important;color:#ffc1ce!important}
+html.night body #scheduleView #legend button.s2,html.night body #modal :is(#bulkTypes,.choices) button.s2,html.night #grid .event.s2:not(.pinned){background:#254737!important;color:#aee6c6!important}
+html.night body #grid .day .event.pinned{background:#253f54!important;color:#c5e6ff!important;outline:1px solid #739cbc!important}html.night body #grid .event :is(b,svg){color:inherit!important}html.night body #grid .day.today .num:not(:disabled),html.night body #grid .day.today:not(.other) .num:disabled{color:#fff!important}html.night body #grid .day.over{box-shadow:inset 0 0 0 2px var(--highlight)!important;background:#344d3e!important}
+html.night body .summary table thead th,html.night body #historyGrid .logHead,html.night body #grid .week{background:var(--night-panel)!important}html.night body #counts .meter{--bar:#98c9a7}html.night body #counts .meter:has(.offExact){--bar:var(--exact)}html.night body #counts .meter:has(.offOver){--bar:var(--over)}html.night body #counts .customCount{background:var(--night-panel)!important}
+html.night body #historyGrid .logRow b.redTag,html.night body #changesPanel .changeLine span:nth-child(2){background:#4e3032!important;color:var(--night-red)!important}html.night body #historyGrid .logRow b.greenTag,html.night body #changesPanel .changeLine span:last-child{background:#264735!important;color:#b2e8bd!important}html.night body #historyGrid .logRow b.blueTag{background:#2b4056!important;color:var(--night-blue)!important}html.night body #historyGrid .logRow b.grayTag{background:#394540!important;color:#dce8e1!important}
+html.night body #logForm button.primary,html.night body #modal button.primary:not(:disabled),html.night body #scheduleView #bulk,html.night body #saveCounts{background:#486d51!important;color:white!important;border-color:#668971!important}html.night body #scheduleView .manageActions #clearMonth{border-color:#98605c!important;color:var(--night-red)!important}html.night body #feedback:not(:empty){background:#334c3d!important;color:#f4fff6!important;border:1px solid #779d83}
+html.night body #modal #edit .row:has(input[data-lock]:checked){border-color:#8cb2d3;background:#233844}html.night body #modal #edit .choices button[aria-pressed=true]:disabled{opacity:1}html.night body #modal #edit .choices button[aria-pressed=true]:not(.s0,.s1,.s2){color:#c4daca!important;box-shadow:inset 0 0 0 1px #93b49d!important;background:#34483b!important}
+@media(hover:hover){html.night body #viewTabs button:not([aria-current]):hover,html.night #drawer #sideViews button:not([aria-current]):hover,html.night body #historyGrid .logRow:not(.logHead):hover,html.night body #scheduleView .files details button:hover,html.night body #scheduleView #people button[aria-pressed=false]:hover{background:#32463b!important}}
 </style></head><body class="initializing">
 <header><div id="brand"><span id="menuSlot"><button id="menuOpen" aria-label="메뉴 열기" aria-controls="drawer" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button></span><span class="logo">Baris Lab</span></div>
 <nav id="accountBar" aria-label="계정 관리"><button type="button" id="loginBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m11-9h6v18h-6"/></svg>로그인</button><button type="button" id="headerLogout" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6 18q6-7 12 0"/></svg><span class="accountCopy"><b id="headerAccount"></b><small>로그아웃</small></span></button></nav></header>
@@ -371,7 +391,7 @@ const shiftPrompt='배정하려면 오픈, 마감, 휴무 중 하나를 선택�
 function needsShift(){if(shift!==null)return false;notice(shiftPrompt);return true}
 function clearShiftPrompt(){if($('feedback').textContent===shiftPrompt){clearTimeout(toastTimer);$('feedback').textContent=''}}
 $('legend').onclick=e=>{const b=e.target.closest('button[data-type]');if(!b)return;const type=Number(b.dataset.type);shift=shift===type?null:type;clearShiftPrompt();render()};
-$('people').onclick=e=>{let b=e.target.closest('button');if(b){let id=+b.dataset.id;chosen=chosen===id?null:id;render();if(chosen!==null)needsShift();else clearShiftPrompt()}};
+$('people').onclick=e=>{let b=e.target.closest('button');if(b){let id=+b.dataset.id;chosen=chosen===id?null:id;render();clearShiftPrompt()}};
 $('people').addEventListener('wheel',e=>{
  const row=e.currentTarget;
  if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>0||row.scrollWidth<=row.clientWidth)return;
@@ -379,7 +399,7 @@ $('people').addEventListener('wheel',e=>{
  const next=Math.max(0,Math.min(row.scrollWidth-row.clientWidth,row.scrollLeft+d));
  if(next!==row.scrollLeft){row.scrollLeft=next;e.preventDefault()}
 },{passive:false});
-$('people').ondragstart=e=>{if(needsShift()){e.preventDefault();clean();return}drag=+e.target.closest('button').dataset.id;e.dataTransfer.setData('text/plain',String(drag));e.dataTransfer.effectAllowed='copy'};
+$('people').ondragstart=e=>{clearShiftPrompt();drag=+e.target.closest('button').dataset.id;e.dataTransfer.setData('text/plain',String(drag));e.dataTransfer.effectAllowed='copy'};
 const grid=$('grid');
 let swap=null;
 function clean(){
@@ -398,7 +418,7 @@ grid.ondragstart=e=>{if(!profile){e.preventDefault();return}
 function targetFor(e){
  const cell=e.target.closest('.day');
  if(!cell||cell.querySelector('.num').disabled)return null;
- if(drag!==null)return pinned(cell.dataset.key,drag)?null:cell;
+ if(drag!==null)return shift!==null&&pinned(cell.dataset.key,drag)?null:cell;
  const item=e.target.closest('.event');
  return swap&&item&&!item.classList.contains('pinned')&&!pinned(swap.key,swap.id)&&cell.dataset.key===swap.key&&item&&item.dataset.staff!==swap.id?item:null
 }
